@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HTMLive Export</title>
+  <style>
+
+  </style>
+</head>
+<body>
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#121212">
+    <title>STREET FIGHTER 6 辞書</title>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --card-done-bg: #15291b;
+            --accent-color: #00bcd4;
+            --done-color: #4caf50;
+            --info-color: #2196f3;
+            --danger-color: #f44336;
+            --text-color: #f0f0f0;
+            --text-sub: #b0b0b0;
+            --border-color: #333;
+            --border-done: #2e7d32;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 16px;
+            padding-bottom: 100px;
+            font-size: 17px;
+        }
+
+        .app-container { max-width: 1200px; margin: 0 auto; }
+        h1 { font-size: 1.6rem; color: var(--accent-color); margin: 0 0 16px 0; text-align: center; transition: color 0.3s; }
+
+        .offline-status-bar {
+            background: #18222a;
+            border: 1px solid #2b4558;
+            color: #90caf9;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 0.85rem;
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* --- 全体共通マネージャー（課題と目標） --- */
+        .global-manager-container {
+            background: #121d28;
+            border: 1px solid #1e3a50;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        .global-manager-title { font-size: 1.15rem; color: #4fc3f7; font-weight: bold; margin-bottom: 14px; }
+        .goal-box { background: #18222c; border: 1px solid #ffb74d; border-radius: 8px; padding: 12px; margin-bottom: 16px; }
+        .goal-box-title { font-size: 0.95rem; color: #ffb74d; font-weight: bold; margin-bottom: 8px; }
+        .goal-textarea {
+            width: 100%; height: 60px; background: #111820; border: 1px solid #334455;
+            color: #fff; border-radius: 6px; padding: 8px; box-sizing: border-box; font-size: 0.95rem; resize: vertical;
+        }
+
+        .task-category-card { background: #152230; border: 1px solid #23384c; border-radius: 8px; margin-bottom: 10px; overflow: hidden; }
+        .task-category-header {
+            padding: 12px 14px; display: flex; justify-content: space-between; align-items: center;
+            cursor: pointer; font-weight: bold; color: #e1f5fe; user-select: none; border-left: 4px solid #2196f3;
+        }
+        .task-category-header::after { content: "▶"; font-size: 0.85rem; color: #81d4fa; transition: transform 0.2s; }
+        .task-category-card.open .task-category-header::after { transform: rotate(90deg); }
+        .task-category-body { display: none; padding: 12px 14px; border-top: 1px solid #1e3245; background: #101923; }
+        .task-category-card.open .task-category-body { display: block; }
+
+        .task-item { background: #162230; border: 1px solid #24384c; border-radius: 8px; padding: 12px; margin-bottom: 10px; }
+        .task-item:last-child { margin-bottom: 0; }
+        .task-item-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px; }
+        .task-item-title { font-weight: bold; color: #ffb74d; font-size: 1rem; }
+        .task-item-content { white-space: pre-wrap; line-height: 1.5; color: #d1e8ff; font-size: 0.95rem; }
+        .task-edit-btn { background: #1b2e40; border: 1px solid #355878; color: #81d4fa; cursor: pointer; font-size: 0.8rem; padding: 3px 8px; border-radius: 4px; }
+        .task-delete-btn { background: #2a1a1a; border: 1px solid #552222; color: #ff6b6b; cursor: pointer; font-size: 0.8rem; padding: 3px 8px; border-radius: 4px; }
+
+        .task-add-form { background: #141f2b; border: 1px dashed #2c445e; border-radius: 8px; padding: 12px; margin-top: 14px; }
+        .task-add-form h4 { margin: 0 0 10px 0; font-size: 0.95rem; color: #81d4fa; }
+        .task-add-form input, .task-add-form textarea {
+            width: 100%; padding: 8px; margin-bottom: 8px; background: #0d151e; border: 1px solid #283d54;
+            color: #fff; border-radius: 6px; box-sizing: border-box; font-size: 0.9rem;
+        }
+        .task-add-btn { width: 100%; padding: 8px; background: #0288d1; color: #fff; border: none; font-weight: bold; border-radius: 6px; cursor: pointer; font-size: 0.9rem; }
+        .task-bulk-btn { width: 100%; padding: 8px; margin-top: 8px; background: #1b3a57; color: #e1f5fe; border: 1px solid #4fc3f7; font-weight: bold; border-radius: 6px; cursor: pointer; font-size: 0.9rem; }
+
+        /* --- メインコントロール --- */
+        .controls-wrapper { background: #1a1a1a; border: 1px solid #333; border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+        .char-selector-container { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+        .char-select {
+            width: 100%; padding: 12px 10px; font-size: 1.05rem; font-weight: bold;
+            background: #252525; border: 1px solid var(--border-color); color: #fff; border-radius: 8px; cursor: pointer;
+        }
+        .char-action-row { display: flex; gap: 8px; flex-wrap: wrap; }
+        .char-select-btn {
+            flex: 1 1 auto; min-width: 64px; background: #2a2a2a; color: var(--text-sub);
+            border: 1px solid var(--border-color); padding: 10px; border-radius: 8px; font-size: 0.95rem; cursor: pointer; white-space: nowrap;
+        }
+        .char-select-btn:hover { border-color: var(--accent-color); color: #fff; }
+        .char-select-btn.danger { background: #2a1818; border-color: #5a2828; color: #ff8a80; }
+
+        .section-switch-container { display: flex; background: #222; border-radius: 8px; padding: 4px; margin-bottom: 12px; gap: 4px; overflow-x: auto; }
+        .section-switch-btn {
+            flex: 1; background: transparent; color: var(--text-sub); border: none;
+            padding: 10px 8px; font-size: 0.95rem; font-weight: bold; border-radius: 6px; cursor: pointer; white-space: nowrap;
+        }
+        .section-switch-btn.active { background: var(--accent-color); color: #000; }
+        .section-switch-btn.matchup-global-btn.active { background: #ce93d8; color: #140916; }
+
+        .filter-container { background: #222; border: 1px solid #333; border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+        .filter-title { font-size: 0.85rem; color: var(--text-sub); margin-bottom: 8px; font-weight: bold; }
+        .filter-buttons { display: flex; gap: 8px; overflow-x: auto; align-items: center; flex-wrap: wrap; }
+        .tag-filter-row { margin-top: 8px; padding-top: 8px; border-top: 1px solid #333; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+        .tag-filter-label { font-size: 0.8rem; color: var(--text-sub); margin-right: 4px; }
+
+        .filter-btn { background: #2a2a2a; color: #ccc; border: 1px solid #444; padding: 7px 12px; border-radius: 12px; font-size: 0.9rem; white-space: nowrap; cursor: pointer; }
+        .filter-btn.active { background: #333; color: var(--accent-color); border-color: var(--accent-color); font-weight: bold; }
+        .filter-btn.tag-btn { font-size: 0.8rem; padding: 4px 10px; border-radius: 999px; }
+        .filter-btn.toggle-btn.active { background: #2d3e50; border-color: var(--info-color); color: #fff; }
+        .filter-btn.reset-all-btn { margin-left: auto; background: #3a2222; border-color: #663333; color: #ff9999; }
+        .filter-btn.bulk-delete-btn { background: #471616; border-color: #ef5350; color: #ffcdd2; font-weight: bold; }
+
+        .combo-bulk-toolbar {
+            background: #221619; border: 1px solid #6d2834; border-radius: 8px; padding: 10px 14px;
+            margin-bottom: 14px; display: none; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+        }
+        .combo-bulk-toolbar.active { display: flex; }
+        .combo-bulk-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .bulk-select-checkbox { width: 18px; height: 18px; accent-color: #ef5350; cursor: pointer; margin: 0; }
+
+        /* --- リプレイ独立ビューア＆見ながらメモ --- */
+        .replay-lab-panel {
+            background: #141c24; border: 1px solid #2d4c66; border-radius: 12px;
+            padding: 16px; margin-bottom: 18px; box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+        }
+        .replay-lab-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+        .replay-lab-title { font-weight: bold; color: #4fc3f7; font-size: 1.1rem; }
+        .replay-lab-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+        @media (min-width: 900px) { .replay-lab-grid { grid-template-columns: 1.85fr 1fr; align-items: start; } }
+
+        .video-drop-zone {
+            border: 1px dashed #4a607a; background: #10171e; border-radius: 8px;
+            padding: 12px; transition: border-color 0.2s, background 0.2s;
+        }
+        .video-drop-zone.drag-over { border-color: #29b6f6; background: #132933; }
+        .video-drop-prompt { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.9rem; color: #b0bec5; }
+        .video-pick-btn {
+            background: #223548; border: 1px solid #4f83cc; color: #e3f2fd;
+            border-radius: 5px; padding: 6px 11px; font-size: 0.85rem; cursor: pointer; font-weight: bold;
+        }
+        .replay-player-wrap { margin-top: 10px; }
+        .replay-video { width: 100%; height: auto; max-height: min(65vh, 620px); background: #000; border-radius: 6px; display: block; }
+        .replay-controls { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+        .replay-btn {
+            background: #263238; border: 1px solid #455a64; color: #eceff1;
+            border-radius: 5px; padding: 5px 9px; font-size: 0.82rem; cursor: pointer; font-family: monospace;
+        }
+        .replay-btn.active { background: #00695c; border-color: #26a69a; color: #fff; font-weight: bold; }
+        .replay-telemetry { margin-top: 6px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: 0.82rem; color: #90caf9; font-family: monospace; }
+
+        .replay-memo-box { background: #10161d; border: 1px solid #283b4d; border-radius: 8px; padding: 12px; }
+        .replay-memo-box h4 { margin: 0 0 8px 0; font-size: 0.98rem; color: #81d4fa; }
+        .replay-memo-box input, .replay-memo-box select, .replay-memo-box textarea {
+            width: 100%; padding: 8px 10px; margin-bottom: 8px; background: #1b242e;
+            border: 1px solid #354b61; color: #fff; border-radius: 6px; box-sizing: border-box; font-family: inherit; font-size: 0.92rem;
+        }
+        .replay-memo-box textarea { height: 96px; resize: vertical; }
+        .replay-memo-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+        .search-box-wrapper { position: relative; width: 100%; }
+        .search-box {
+            width: 100%; padding: 12px 60px 12px 12px; font-size: 17px;
+            background: #252525; border: 1px solid var(--border-color); color: #fff; border-radius: 8px; box-sizing: border-box;
+        }
+        .search-shortcut-badge {
+            position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+            background: #333; border: 1px solid #555; color: var(--text-sub); padding: 2px 8px; border-radius: 4px; font-size: 0.8rem; pointer-events: none; font-family: monospace;
+        }
+
+        .overall-progress-banner {
+            background: #1a261a; border: 1px solid #2e7d32; border-radius: 8px; padding: 12px 16px;
+            margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; flex-wrap: wrap; gap: 8px;
+        }
+        .overall-progress-title { font-size: 0.95rem; color: #81c784; }
+        .overall-progress-stats { font-size: 1.1rem; color: #a5d6a7; }
+
+        .all-matchup-summary-banner {
+            background: #231824; border: 1px solid #6a3b70; border-radius: 8px; padding: 12px 16px;
+            margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+        }
+        .all-matchup-summary-title { font-weight: bold; color: #e1bee7; font-size: 1rem; }
+        .all-matchup-summary-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+        .category-group { background: #181818; border: 1px solid #2a2a2a; border-radius: 10px; padding: 14px; margin-bottom: 16px; }
+        .category-header {
+            background: var(--cat-header-bg, #2d1a00); color: var(--accent-color); padding: 10px 16px; border-radius: 6px;
+            font-weight: bold; font-size: 1.1rem; margin: 0; border-left: 5px solid var(--accent-color);
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+        }
+        .category-title-area { display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; flex-grow: 1; }
+        .category-title-area::after { content: "▶"; font-size: 0.85rem; color: var(--text-sub); }
+        .category-group:not(.collapsed) .category-title-area::after { content: "▼"; }
+        .category-group.collapsed .category-content { display: none; }
+        .category-group:not(.collapsed) .category-header { margin-bottom: 12px; }
+        .category-actions { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+        .cat-action-btn {
+            background: var(--cat-sub-bg, #402400); color: var(--accent-color); border: 1px solid var(--accent-color);
+            font-size: 0.8rem; padding: 4px 8px; border-radius: 4px; cursor: pointer;
+        }
+        .cat-action-btn.rename-btn { border-color: #4fc3f7; color: #b3e5fc; background: #122b3d; }
+        .cat-action-btn.reset-btn { border-color: #ff9800; color: #ffcc80; }
+        .cat-action-btn.danger-cat-btn { background: #3a1616; border-color: #ef5350; color: #ffcdd2; }
+        .category-count { font-size: 0.9rem; background: var(--cat-sub-bg, #402400); padding: 2px 8px; border-radius: 10px; color: var(--accent-color); }
+        .category-content { display: grid; grid-template-columns: 1fr; gap: 12px; }
+        @media (min-width: 850px) { .category-content { grid-template-columns: repeat(2, 1fr); } }
+
+        .card, .card-info { position: relative; border-radius: 8px; padding: 14px; transition: all 0.2s ease; box-sizing: border-box; }
+        .card { background: var(--card-bg); border: 1px solid var(--border-color); }
+        .card.done { background: var(--card-done-bg); border-color: var(--border-done); }
+        .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; flex-wrap: wrap; gap: 8px; }
+        .card-actions-top { display: flex; gap: 6px; align-items: center; }
+        .action-icon-btn { background: #2a2a2a; border: 1px solid #444; color: var(--text-sub); font-size: 0.85rem; cursor: pointer; padding: 3px 7px; border-radius: 4px; }
+        .action-icon-btn.delete { color: #ff5252; border-color: #552222; }
+        .action-icon-btn.reset-card { color: #ffb74d; border-color: #664411; }
+        .combo-num { font-size: 0.9rem; font-weight: bold; background: #333; color: #fff; padding: 3px 10px; border-radius: 4px; }
+        .card.done .combo-num { background: #2e7d32; }
+
+        .matchup-char-badge {
+            display: inline-block; font-size: 0.78rem; font-weight: bold; color: #ce93d8;
+            background: #331d36; border: 1px solid #6a3b70; border-radius: 6px; padding: 2px 8px; margin-bottom: 6px;
+        }
+        .meta-badges { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 8px 0; }
+        .meta-badge { font-size: 0.78rem; padding: 2px 8px; border-radius: 999px; font-weight: bold; background: #282828; border: 1px solid #444; color: #ddd; }
+        .meta-badge.dmg { background: #2e1d14; border-color: #ff7043; color: #ffab91; }
+        .meta-badge.gauge { background: #14262e; border-color: #29b6f6; color: #81d4fa; }
+        .meta-badge.tag { background: #231f2e; border-color: #7e57c2; color: #d1c4e9; cursor: pointer; }
+
+        .checks-container { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; background: #252525; padding: 7px 11px; border-radius: 18px; border: 1px solid #444; }
+        .checks-label-text { font-size: 0.85rem; color: var(--text-sub); font-weight: bold; margin-right: 4px; }
+        .step-checkbox { appearance: none; -webkit-appearance: none; width: 20px; height: 20px; background: #333; border: 1px solid #555; border-radius: 4px; cursor: pointer; }
+        .step-checkbox:checked { background: var(--done-color); border-color: var(--done-color); }
+
+        .recipe { font-size: 1.05rem; line-height: 1.6; color: #fff; font-weight: bold; word-break: break-word; margin-bottom: 8px; white-space: pre-wrap; }
+        .card.done .recipe { color: #b8dbb9; }
+        .combo-okizeme {
+            font-size: 0.95rem; color: #b0c4de; background: #18222a; border-left: 3px solid var(--info-color);
+            padding: 8px 10px; border-radius: 4px; margin-top: 8px; white-space: pre-wrap; word-break: break-word; line-height: 1.5;
+        }
+        .arrow { color: var(--accent-color); margin: 0 3px; }
+
+        .card-info { background: #18222a; border: 1px solid #1e3a50; }
+        .card-info.matchup-card { background: #231824; border-color: #4a234e; }
+        .card-info.matchup-card .info-title { color: #ce93d8; }
+        .card-info.matchup-card .info-body { border-top-color: #4a234e; }
+
+        .info-header-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .info-title {
+            font-weight: bold; color: var(--info-color); font-size: 1.05rem; cursor: pointer;
+            flex-grow: 1; display: flex; align-items: center; justify-content: space-between; user-select: none;
+        }
+        .info-title::after { content: "▶"; font-size: 0.85rem; color: var(--text-sub); margin-left: 8px; }
+        .card-info:not(.collapsed) .info-title::after { content: "▼"; }
+        .card-info.collapsed .info-body { display: none; }
+        .info-body { display: block; margin-top: 12px; padding-top: 12px; border-top: 1px solid #28445a; font-size: 1rem; line-height: 1.7; color: #d0e0f0; white-space: pre-wrap; }
+
+        .empty-msg { text-align: center; color: var(--text-sub); padding: 24px 10px; font-size: 1rem; grid-column: 1 / -1; }
+
+        .add-form, .backup-section { background: #1a1a1a; border: 1px dashed #555; padding: 18px; border-radius: 10px; margin-top: 25px; }
+        .add-form h3, .backup-section h3 { margin: 0 0 12px 0; font-size: 1.1rem; color: var(--accent-color); }
+        .form-row-2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+        @media (min-width: 600px) { .form-row-2 { grid-template-columns: 1fr 1fr; } }
+        .add-form input, .add-form select, .add-form textarea {
+            width: 100%; padding: 11px; margin-bottom: 10px; background: #252525; border: 1px solid #444;
+            color: #fff; border-radius: 6px; box-sizing: border-box; font-family: inherit; font-size: 1rem;
+        }
+        .add-form textarea { height: 80px; resize: vertical; }
+        .add-btn { width: 100%; padding: 12px; background: var(--accent-color); color: #000; border: none; font-weight: bold; border-radius: 6px; cursor: pointer; font-size: 1.05rem; }
+
+        .backup-buttons { display: flex; flex-direction: column; gap: 10px; flex-wrap: wrap; }
+        @media (min-width: 600px) { .backup-buttons { flex-direction: row; } }
+        .backup-btn {
+            flex: 1 1 180px; padding: 12px; background: #2a2a2a; color: #fff; border: 1px solid #555;
+            border-radius: 6px; font-size: 0.95rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+        }
+        .backup-btn.primary { background: #1976d2; border-color: #2196f3; }
+        .backup-btn.accent { background: #3a2600; border-color: var(--accent-color); color: #ffcc80; font-weight: bold; }
+
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; justify-content: center; align-items: center; z-index: 1000; padding: 16px; box-sizing: border-box; }
+        .modal-content { background: #1a1a1a; border: 1px solid var(--accent-color); border-radius: 10px; padding: 20px; width: 100%; max-width: 640px; max-height: 90vh; overflow-y: auto; box-sizing: border-box; }
+        .modal-content h3 { margin-top: 0; color: var(--accent-color); font-size: 1.2rem; margin-bottom: 15px; }
+        .modal-content label { font-size: 0.85rem; color: var(--text-sub); display: block; margin-bottom: 4px; font-weight: bold; }
+        .modal-content input, .modal-content select, .modal-content textarea {
+            width: 100%; padding: 10px; margin-bottom: 12px; background: #252525; border: 1px solid #444;
+            color: #fff; border-radius: 6px; box-sizing: border-box; font-size: 1rem;
+        }
+        .modal-content textarea { height: 120px; resize: vertical; }
+        .modal-buttons { display: flex; gap: 10px; margin-top: 10px; }
+        .modal-btn { flex: 1; padding: 11px; font-weight: bold; border-radius: 6px; cursor: pointer; border: none; font-size: 1rem; }
+        .modal-btn.cancel { background: #333; color: #ccc; }
+        .modal-btn.save { background: var(--accent-color); color: #000; }
+        .bulk-help { background: #202020; border: 1px solid #383838; border-radius: 6px; padding: 10px 12px; font-size: 0.85rem; color: var(--text-sub); margin-bottom: 12px; line-height: 1.5; }
+        .bulk-preview-box { background: #141414; border: 1px solid #333; border-radius: 6px; padding: 10px; font-size: 0.85rem; color: #cfd8dc; margin-bottom: 12px; max-height: 140px; overflow-y: auto; white-space: pre-wrap; }
+    </style>
+</head>
+<body id="bodyRoot">
+    <div class="app-container">
+        <h1>STREET FIGHTER 6 辞書</h1>
+
+        <div class="offline-status-bar" id="offlineStatusBar">
+            <span id="offlineStatusText">📶 オフラインキャッシュ状態を確認中...</span>
+            <button class="cat-action-btn" onclick="refreshOfflineCache()">キャッシュ更新</button>
+        </div>
+
+        <div class="global-manager-container">
+            <div class="global-manager-title">🎯 本日の課題と目標（全体共通マネージャー）</div>
+            <div class="goal-box">
+                <div class="goal-box-title">■ 本日のフリーメモ・意識目標</div>
+                <textarea id="globalFreeGoalInput" class="goal-textarea" placeholder="目指せハイマス！！" oninput="saveGlobalFreeGoal()"></textarea>
+            </div>
+            <div id="globalTasksContainer"></div>
+            <div class="task-add-form">
+                <h4>＋ 課題の追加</h4>
+                <input type="text" id="newTaskCat" placeholder="カテゴリー名 (例: 最優先で習得・練習すべきこと)">
+                <input type="text" id="newTaskTitle" placeholder="課題タイトル (例: 起き攻めの徹底)">
+                <textarea id="newTaskDetail" placeholder="詳細・メモを入力..." style="height: 50px;"></textarea>
+                <button class="task-add-btn" onclick="addGlobalTask()">課題を追加</button>
+                <button class="task-bulk-btn" onclick="openBulkTaskImportModal()">📦 課題をまとめて追加</button>
+            </div>
+        </div>
+
+        <div class="controls-wrapper">
+            <div class="char-selector-container">
+                <select id="charSelect" class="char-select" onchange="onCharSelectChange(this.value)"></select>
+                <div class="char-action-row">
+                    <button class="char-select-btn" onclick="moveCurrentCharacter(-1)">◀</button>
+                    <button class="char-select-btn" onclick="moveCurrentCharacter(1)">▶</button>
+                    <button class="char-select-btn" id="btnRenameChar" onclick="promptRenameCharacter()">✏️名前変更</button>
+                    <button class="char-select-btn danger" id="btnDeleteChar" onclick="deleteCurrentCharacter()">🗑削除</button>
+                    <button class="char-select-btn" onclick="promptAddCharacter()">＋追加</button>
+                </div>
+            </div>
+
+            <div class="section-switch-container" id="sectionSwitchContainer">
+                <button class="section-switch-btn active" id="btnSwitchCombo" onclick="setActiveSection('combo')">コンボレシピ</button>
+                <button class="section-switch-btn" id="btnSwitchInfo" onclick="setActiveSection('info')">解説・立ち回り</button>
+                <button class="section-switch-btn" id="btnSwitchMatchup" onclick="setActiveSection('matchup')">キャラ対策</button>
+                <button class="section-switch-btn" id="btnSwitchFrame" onclick="setActiveSection('frame')">フレーム・技表</button>
+                <button class="section-switch-btn matchup-global-btn" id="btnSwitchAllMatchup" onclick="toggleAllMatchupMode()">🌐 全キャラ対策</button>
+            </div>
+
+            <div class="filter-container" id="filterContainerBox">
+                <div class="filter-title">絞り込みフィルター & 機能</div>
+                <div class="filter-buttons" id="statusFilterButtons">
+                    <button class="filter-btn active" onclick="setStatusFilter('all', this)">すべて表示</button>
+                    <button class="filter-btn" onclick="setStatusFilter('todo', this)">未完了</button>
+                    <button class="filter-btn" onclick="setStatusFilter('done', this)">完了</button>
+                    <button class="filter-btn toggle-btn" id="btnCollapseDone" onclick="toggleCollapseDone()">🙈 完了済みを折りたたむ</button>
+                    <button class="filter-btn reset-all-btn" onclick="resetAllCombosForCurrentChar()">🔄 全リセット</button>
+                    <button class="filter-btn bulk-delete-btn" id="btnBulkDeleteCombos" onclick="deleteAllCombosForCurrentChar()">🗑 コンボ一括削除</button>
+                </div>
+                <div class="tag-filter-row" id="tagFilterRow" style="display:none;"></div>
+            </div>
+
+            <div class="search-box-wrapper">
+                <input type="text" id="searchInput" class="search-box" placeholder="キーワード検索 (例: 屈中K, 起き攻め, #画面端, ルーク)..." oninput="applyFilters()">
+                <span class="search-shortcut-badge">/</span>
+            </div>
+        </div>
+
+        <div id="comboBulkToolbar" class="combo-bulk-toolbar">
+            <div id="comboBulkCountText" style="font-weight:bold;color:#ffcdd2;">0件選択中</div>
+            <div class="combo-bulk-actions">
+                <button class="cat-action-btn" onclick="selectAllVisibleCombos(true)">表示分を全選択</button>
+                <button class="cat-action-btn" onclick="selectAllVisibleCombos(false)">選択解除</button>
+                <button class="cat-action-btn danger-cat-btn" onclick="deleteSelectedCombos()">🗑 選択分を削除</button>
+            </div>
+        </div>
+
+        <div id="overallProgressContainer" class="overall-progress-banner" style="display:none;">
+            <div class="overall-progress-title">🎯 コンボマスター達成度</div>
+            <div id="overallProgressText" class="overall-progress-stats">0 / 0 完了 (0%)</div>
+        </div>
+
+        <div id="mainContentContainer"></div>
+
+        <div class="add-form" id="addFormSection">
+            <h3 id="formTitle">＋ 新しいメモ・解説の追加</h3>
+            <select id="newType" onchange="toggleFormType()">
+                <option value="combo">コンボレシピ ＋ 起き攻め</option>
+                <option value="info">解説・立ち回り</option>
+                <option value="matchup">キャラ対策</option>
+                <option value="frame">フレーム・技表</option>
+            </select>
+            <input type="text" id="newCatInput" list="catListOptions" placeholder="カテゴリー名 (例: 小技、中足ラッシュ、画面端)">
+            <datalist id="catListOptions"></datalist>
+            <input type="text" id="newTitle" placeholder="タイトル">
+            <div class="form-row-2" id="newMetaRow">
+                <input type="text" id="newDamage" placeholder="ダメージ (例: 2850 / リーサル用)">
+                <input type="text" id="newGauge" placeholder="ゲージ効率 (例: D3本消費 / 節約 / 回収◎)">
+            </div>
+            <input type="text" id="newTags" placeholder="タグ（カンマ区切り 例: 中央, 運び, 画面端, SA1〆）">
+            <textarea id="newRecipe" placeholder="内容やレシピを入力..."></textarea>
+            <textarea id="newOkizeme" placeholder="起き攻め・シチュエーションを入力 (任意)..."></textarea>
+            <button class="add-btn" id="addBtn" onclick="addCustomItem()">追加する</button>
+        </div>
+
+        <div class="backup-section">
+            <h3>データ管理・一括追加（復元・読込は既存データへ追記マージ）</h3>
+            <div class="backup-buttons">
+                <button class="backup-btn accent" onclick="openBulkCharImportModal()">👥 キャラをまとめて追加</button>
+                <button class="backup-btn accent" onclick="openBulkImportModal()">📦 項目別にまとめて追加</button>
+                <button class="backup-btn primary" onclick="copyDataToClipboard()">📋 バックアップコピー</button>
+                <button class="backup-btn" onclick="openTextImportModal()">📥 テキスト復元（追記）</button>
+                <button class="backup-btn" onclick="exportData()">💾 JSON保存</button>
+                <button class="backup-btn" onclick="document.getElementById('importFile').click()">📂 JSON読込（追記）</button>
+                <input type="file" id="importFile" style="display:none" accept=".json" onchange="importData(event)">
+            </div>
+        </div>
+    </div>
+
+    <!-- モーダル群 -->
+    <div id="bulkTaskImportModal" class="modal-overlay" onclick="onModalOverlayClick(event, closeBulkTaskImportModal)">
+        <div class="modal-content">
+            <h3>📦 課題をまとめて追加</h3>
+            <label>デフォルトカテゴリー名</label><input type="text" id="bulkTaskDefaultCat" oninput="updateBulkTaskPreview()">
+            <label>入力形式</label>
+            <select id="bulkTaskFormatSelect" onchange="updateBulkTaskFormatUI()">
+                <option value="auto">自動判別</option><option value="json">JSON配列</option><option value="pipe">区切り（|）</option>
+            </select>
+            <div class="bulk-help" id="bulkTaskHelpText"></div>
+            <textarea id="bulkTaskInputText" style="height:180px;font-family:monospace;font-size:0.9rem;" oninput="updateBulkTaskPreview()"></textarea>
+            <div class="bulk-preview-box" id="bulkTaskPreviewBox">0件</div>
+            <div class="modal-buttons">
+                <button class="modal-btn cancel" onclick="closeBulkTaskImportModal()">キャンセル</button>
+                <button class="modal-btn save" onclick="executeBulkTaskImport()">まとめて追加</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="bulkCharImportModal" class="modal-overlay" onclick="onModalOverlayClick(event, closeBulkCharImportModal)">
+        <div class="modal-content">
+            <h3>👥 キャラをまとめて追加</h3>
+            <label>入力形式</label>
+            <select id="bulkCharFormatSelect" onchange="updateBulkCharFormatUI()">
+                <option value="names">1行1キャラ</option><option value="json">JSON配列</option>
+            </select>
+            <div class="bulk-help" id="bulkCharHelpText"></div>
+            <textarea id="bulkCharInputText" style="height:180px;font-family:monospace;font-size:0.9rem;" oninput="updateBulkCharPreview()"></textarea>
+            <div class="bulk-preview-box" id="bulkCharPreviewBox">0キャラ</div>
+            <div class="modal-buttons">
+                <button class="modal-btn cancel" onclick="closeBulkCharImportModal()">キャンセル</button>
+                <button class="modal-btn save" onclick="executeBulkCharImport()">まとめて追加</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="bulkImportModal" class="modal-overlay" onclick="onModalOverlayClick(event, closeBulkImportModal)">
+        <div class="modal-content">
+            <h3>📦 項目別にまとめて追加</h3>
+            <label>対象キャラクター</label><select id="bulkCharSelect" onchange="updateBulkPreview()"></select>
+            <label>追加先の項目</label>
+            <select id="bulkTypeSelect" onchange="updateBulkPreview()">
+                <option value="combo">コンボレシピ ＋ 起き攻め</option><option value="info">解説・立ち回り</option>
+                <option value="matchup">キャラ対策</option><option value="frame">フレーム・技表</option>
+            </select>
+            <label>デフォルトカテゴリー名</label><input type="text" id="bulkDefaultCat" oninput="updateBulkPreview()">
+            <label>入力形式</label>
+            <select id="bulkFormatSelect" onchange="updateBulkFormatUI()">
+                <option value="auto">自動判別</option><option value="json">JSON配列</option><option value="pipe">区切り（|）</option>
+            </select>
+            <div class="bulk-help" id="bulkHelpText"></div>
+            <textarea id="bulkInputText" style="height:180px;font-family:monospace;font-size:0.9rem;" oninput="updateBulkPreview()"></textarea>
+            <div class="bulk-preview-box" id="bulkPreviewBox">0件</div>
+            <div class="modal-buttons">
+                <button class="modal-btn cancel" onclick="closeBulkImportModal()">キャンセル</button>
+                <button class="modal-btn save" onclick="executeBulkImport()">まとめて追加</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="editTaskModal" class="modal-overlay" onclick="onModalOverlayClick(event, closeEditTaskModal)">
+        <div class="modal-content">
+            <h3>✏️ 課題の編集</h3>
+            <input type="hidden" id="editTaskId">
+            <label>カテゴリー名</label><input type="text" id="editTaskCatInput">
+            <label>課題タイトル</label><input type="text" id="editTaskTitleInput">
+            <label>詳細・メモ</label><textarea id="editTaskDetailInput"></textarea>
+            <div class="modal-buttons">
+                <button class="modal-btn cancel" onclick="closeEditTaskModal()">キャンセル</button>
+                <button class="modal-btn save" onclick="saveEditedTask()">保存する</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="editModal" class="modal-overlay" onclick="onModalOverlayClick(event, closeEditModal)">
+        <div class="modal-content">
+            <h3>✏️ データの編集</h3>
+            <input type="hidden" id="editItemId">
+            <label>セクション / タイプ</label>
+            <select id="editTypeInput">
+                <option value="combo">コンボレシピ</option><option value="info">解説・立ち回り</option>
+                <option value="matchup">キャラ対策</option><option value="frame">フレーム・技表</option>
+            </select>
+            <label>タイトル</label><input type="text" id="editTitleInput">
+            <div class="form-row-2">
+                <div><label>ダメージ</label><input type="text" id="editDamageInput"></div>
+                <div><label>ゲージ効率</label><input type="text" id="editGaugeInput"></div>
+            </div>
+            <label>タグ（カンマ区切り）</label><input type="text" id="editTagsInput">
+            <label>内容 / レシピ</label><textarea id="editRecipeInput"></textarea>
+            <label>起き攻め・シチュエーション</label><textarea id="editOkizemeInput"></textarea>
+            <label>カテゴリー名</label><input type="text" id="editCatInput" list="editCatListOptions">
+            <datalist id="editCatListOptions"></datalist>
+            <div class="modal-buttons">
+                <button class="modal-btn cancel" onclick="closeEditModal()">キャンセル</button>
+                <button class="modal-btn save" onclick="saveEditedItem()">保存する</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="textImportModal" class="modal-overlay" onclick="onModalOverlayClick(event, closeTextImportModal)">
+        <div class="modal-content">
+            <h3>📥 バックアップテキストの復元（追記）</h3>
+            <textarea id="importTextInput"></textarea>
+            <div class="modal-buttons">
+                <button class="modal-btn cancel" onclick="closeTextImportModal()">キャンセル</button>
+                <button class="modal-btn save" onclick="restoreFromText()">追記して復元</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const REPLAY_MODE_NAME = "リプレイ";
+        const fixedTopCategories = ["共通アクション", "トレモメニュー", "用語欄", REPLAY_MODE_NAME];
+        const categoryThemes = {
+            "共通アクション": { accent: "#00bcd4", headerBg: "#002228", subBg: "#004d40" },
+            "トレモメニュー": { accent: "#ec407a", headerBg: "#331222", subBg: "#880e4f" },
+            "用語欄": { accent: "#ab47bc", headerBg: "#2a1233", subBg: "#4a148c" },
+            [REPLAY_MODE_NAME]: { accent: "#29b6f6", headerBg: "#0b2538", subBg: "#134363" },
+            "default": { accent: "#ff9800", headerBg: "#2d1a00", subBg: "#402400" }
+        };
+
+        const defaultData = {
+            "共通アクション": [
+                { type: "info", id: "common_info_1", cat: "守り・切り返し", title: "投げ抜け・シミーの基本意識", tags: ["守り", "シミー"], recipe: "・重ねには遅らせグラップ\n・シミーで投げスカしから高火力反撃" },
+                { type: "info", id: "common_info_2", cat: "ゲージ管理", title: "バーンアウト回避の基準", tags: ["ゲージ", "立ち回り"], recipe: "・Dゲージが2本を切ったら無理にCRしない\n・回復待ちの時は強気に前ステや前歩きを抑え、対空と弾に集中する" }
+            ],
+            "トレモメニュー": [
+                { type: "info", id: "tremo_1", cat: "練習メニュー", title: "毎日の基本メニュー", tags: ["日課"], recipe: "1. 対空練習（左右各10回）\n2. キャンセルラッシュ確認\n3. 画面端起き攻め\n4. インパクト返し" }
+            ],
+            "用語欄": [
+                { type: "info", id: "glossary_1", cat: "基本用語", title: "CR / 生R / Dリバ", tags: ["用語"], recipe: "CR: キャンセルラッシュ / 生R: 生ラッシュ / Dリバ: ドライブ・リバーサル" }
+            ],
+            "ルーク": [
+                { type: "combo", id: "luke_c_1", cat: "小技始動", title: "屈弱P×3 ノーゲージ基本", damage: "約1200", gauge: "ノーゲージ", tags: ["中央", "基本", "小技"], recipe: "屈弱P→屈弱P→屈弱P→弱フラッシュナックル", okizeme: "前ステから有利フレームで状況良し。" },
+                { type: "matchup", id: "mu_01_01", cat: "キャラ対策", title: "溜め強フラッシュにインパクト", tags: ["対策", "インパクト"], recipe: "・立ち強Pや生ラッシュ後の溜め強フラを見てからインパクト" }
+            ],
+            "豪鬼": [
+                { type: "combo", id: "akuma_c_1", cat: "小技始動", title: "屈弱P×2 運び・起き攻め重視", damage: "約1200", gauge: "ノーゲージ", tags: ["中央", "基本", "小技"], recipe: "屈弱P→屈弱P→弱竜巻斬空脚", okizeme: "前ステで+3F〜+4F状況。" },
+                { type: "matchup", id: "mu_akuma_01", cat: "キャラ対策", title: "斬空波動・百鬼の落とし方", tags: ["対策", "対空"], recipe: "・低空斬空は前歩きや昇竜、百鬼は見てから昇竜かパリィ" }
+            ]
+        };
+
+        const fullRosterKeys = [
+            "ルーク", "リュウ", "ジェイミー", "春麗", "ガイル", "キンバリー", "ジュリ",
+            "ケン", "ブランカ", "ダルシム", "エドモンド本田", "ディージェイ",
+            "マノン", "マリーザ", "JP", "ザンギエフ", "リリー", "キャミィ",
+            "ラシード", "A.K.I.", "エド", "豪鬼", "ベガ", "テリー", "不知火舞",
+            "エレナ", "サガット", "C.ヴァイパー", "アレックス", "イングリッド",
+            "ヤスミン", "アルジュン", "ティファ", "ボシュ"
+        ];
+        fullRosterKeys.forEach(name => { if (!Object.prototype.hasOwnProperty.call(defaultData, name)) defaultData[name] = []; });
+
+        const defaultGlobalTasks = [
+            { id: "gt_init_1", cat: "最優先で習得・練習すべきこと", title: "起き攻めの徹底", detail: "打撃重ね・投げ・シミーの選択肢を反復する。" }
+        ];
+
+        let currentCharacter = "共通アクション";
+        let activeSection = "info";
+        let allMatchupMode = false;
+        let currentStatusFilter = "all";
+        let currentTagFilter = "";
+        let isDoneCollapsed = false;
+        let openedCategories = new Set();
+        let openedTaskCategories = new Set();
+        let selectedComboIds = new Set();
+        let lastRenderedComboIds = [];
+
+        const replayVideoSessions = new Map();
+        const FRAME_SEC = 1 / 60;
+        const SW_CACHE_NAME = 'sf6-dict-cache-v4';
+
+        /* --- リプレイ動画のIndexedDB永続保存 --- */
+        const REPLAY_DB_NAME = 'sf6_replay_db';
+        const REPLAY_STORE_NAME = 'videos';
+
+        function openReplayDB() {
+            return new Promise((resolve, reject) => {
+                const req = indexedDB.open(REPLAY_DB_NAME, 1);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(REPLAY_STORE_NAME)) {
+                        db.createObjectStore(REPLAY_STORE_NAME);
+                    }
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function saveReplayVideoToDB(key, file) {
+            const db = await openReplayDB();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(REPLAY_STORE_NAME, 'readwrite');
+                tx.objectStore(REPLAY_STORE_NAME).put({ name: file.name, type: file.type, blob: file }, key);
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject(tx.error);
+            });
+        }
+
+        async function loadReplayVideoFromDB(key) {
+            const db = await openReplayDB();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(REPLAY_STORE_NAME, 'readonly');
+                const req = tx.objectStore(REPLAY_STORE_NAME).get(key);
+                req.onsuccess = () => resolve(req.result || null);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function deleteReplayVideoFromDB(key) {
+            const db = await openReplayDB();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(REPLAY_STORE_NAME, 'readwrite');
+                tx.objectStore(REPLAY_STORE_NAME).delete(key);
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject(tx.error);
+            });
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+        }
+        function formatRecipeHtml(str) { return escapeHtml(str).replace(/→/g, '<span class="arrow">→</span>'); }
+        function parseTagsInput(raw) {
+            if (Array.isArray(raw)) return [...new Set(raw.map(t => String(t).replace(/^#/, '').trim()).filter(Boolean))];
+            if (!raw) return [];
+            return [...new Set(String(raw).split(/[,、\s]+/).map(t => t.replace(/^#/, '').trim()).filter(Boolean))];
+        }
+        function normalizeText(str) { return (str || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+        function safeParseArray(raw) { if (!raw) return []; if (Array.isArray(raw)) return raw; try { const p = JSON.parse(raw); return Array.isArray(p) ? p : []; } catch { return []; } }
+        function safeParseObject(raw) { if (!raw) return {}; if (typeof raw === 'object' && !Array.isArray(raw)) return raw; try { const p = JSON.parse(raw); return (p && typeof p === 'object' && !Array.isArray(p)) ? p : {}; } catch { return {}; } }
+        function getCategoryStateKey(cat) { return `${currentCharacter}::${activeSection}::${cat}`; }
+        function onModalOverlayClick(e, fn) { if (e.target === e.currentTarget) fn(); }
+        function closeAllModals() { document.querySelectorAll('.modal-overlay').forEach(el => { el.style.display = 'none'; }); }
+
+        function applyTheme(name) {
+            const t = categoryThemes[name] || categoryThemes["default"];
+            document.documentElement.style.setProperty('--accent-color', t.accent);
+            document.documentElement.style.setProperty('--cat-header-bg', t.headerBg);
+            document.documentElement.style.setProperty('--cat-sub-bg', t.subBg);
+        }
+
+        function setupOfflineSupport() {
+            const statusEl = document.getElementById('offlineStatusText');
+            const isSecure = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+            if (!('serviceWorker' in navigator) || !isSecure) {
+                statusEl.textContent = navigator.onLine ? '⚠️ ローカルファイル起動中（端末内データで動作中）' : '📴 オフライン中';
+                return;
+            }
+            const pageUrl = location.href.split('#')[0];
+            const swCode = `
+                const CACHE_NAME = '${SW_CACHE_NAME}';
+                const FALLBACK_URL = ${JSON.stringify(pageUrl)};
+                self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(['./', FALLBACK_URL])).catch(() => {})); self.skipWaiting(); });
+                self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))); self.clients.claim(); });
+                self.addEventListener('fetch', e => {
+                    if (e.request.method !== 'GET') return;
+                    e.respondWith(fetch(e.request).then(res => { if (res && res.ok) caches.open(CACHE_NAME).then(c => c.put(e.request, res.clone())).catch(() => {}); return res; }).catch(() => caches.match(e.request).then(c => c || caches.match(FALLBACK_URL))));
+                });
+            `;
+            navigator.serviceWorker.register(URL.createObjectURL(new Blob([swCode], { type: 'application/javascript' })))
+                .then(() => { statusEl.textContent = navigator.onLine ? '✅ オフライン対応有効' : '📴 オフラインモード'; })
+                .catch(() => { statusEl.textContent = '🌐 オンライン中'; });
+        }
+        function refreshOfflineCache() {
+            if (!('caches' in window)) return;
+            caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))).then(() => alert('キャッシュを更新しました。'));
+        }
+
+        function getRenamedCharsMap() { return safeParseObject(localStorage.getItem('sf6_renamed_chars')); }
+        function collectCustomCharKeys() {
+            const out = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                const k = localStorage.key(i);
+                if (k && k.startsWith('custom_')) {
+                    const name = k.slice('custom_'.length);
+                    if (name && !fixedTopCategories.includes(name)) out.push(name);
+                }
+            }
+            return out;
+        }
+        function getCharacterList() {
+            const saved = safeParseArray(localStorage.getItem('sf6_characters'));
+            const customKeys = collectCustomCharKeys();
+            const renamed = getRenamedCharsMap();
+            const hidden = safeParseArray(localStorage.getItem('sf6_hidden_chars'));
+            const base = Object.keys(defaultData).filter(c => !fixedTopCategories.includes(c) && !hidden.includes(c)).map(c => renamed[c] || c);
+            const order = safeParseArray(localStorage.getItem('sf6_char_order'));
+            const set = new Set([...base, ...saved, ...customKeys].filter(c => !hidden.includes(c)));
+            const ordered = order.filter(c => set.has(c));
+            set.forEach(c => { if (!ordered.includes(c)) ordered.push(c); });
+            return [...fixedTopCategories, ...ordered];
+        }
+        function saveCharacterOrder(chars) { localStorage.setItem('sf6_char_order', JSON.stringify(chars.filter(c => !fixedTopCategories.includes(c)))); }
+        function moveCurrentCharacter(dir) {
+            const chars = getCharacterList().filter(c => !fixedTopCategories.includes(c));
+            const idx = chars.indexOf(currentCharacter); const target = idx + dir;
+            if (idx === -1 || target < 0 || target >= chars.length) return;
+            [chars[idx], chars[target]] = [chars[target], chars[idx]];
+            saveCharacterOrder(chars); initCharSelector();
+        }
+        function promptRenameCharacter() {
+            if (fixedTopCategories.includes(currentCharacter)) return;
+            const oldName = currentCharacter;
+            const input = prompt(`「${oldName}」の新しい名前:`, oldName);
+            if (!input || !input.trim() || input.trim() === oldName) return;
+            const newName = input.trim();
+            if (getCharacterList().includes(newName)) return alert('同名のキャラが存在します。');
+            const oldCustom = localStorage.getItem(`custom_${oldName}`);
+            if (oldCustom !== null) { localStorage.setItem(`custom_${newName}`, oldCustom); localStorage.removeItem(`custom_${oldName}`); }
+            const saved = safeParseArray(localStorage.getItem('sf6_characters'));
+            const si = saved.indexOf(oldName); if (si !== -1) saved[si] = newName;
+            localStorage.setItem('sf6_characters', JSON.stringify(saved));
+            currentCharacter = newName; initCharSelector();
+        }
+        function deleteCurrentCharacter() {
+            if (fixedTopCategories.includes(currentCharacter) || !confirm(`「${currentCharacter}」を削除しますか？`)) return;
+            const target = currentCharacter;
+            localStorage.removeItem(`custom_${target}`);
+            localStorage.setItem('sf6_characters', JSON.stringify(safeParseArray(localStorage.getItem('sf6_characters')).filter(c => c !== target)));
+            currentCharacter = '共通アクション'; activeSection = 'info'; allMatchupMode = false; initCharSelector();
+        }
+        function promptAddCharacter() {
+            const input = prompt('追加するキャラクター名:');
+            if (!input || !input.trim()) return;
+            const name = input.trim();
+            if (getCharacterList().includes(name)) return alert('既に追加されています。');
+            const saved = safeParseArray(localStorage.getItem('sf6_characters')); saved.push(name);
+            localStorage.setItem('sf6_characters', JSON.stringify(saved));
+            currentCharacter = name; activeSection = 'combo'; allMatchupMode = false; initCharSelector();
+        }
+        function onCharSelectChange(val) {
+            currentCharacter = val;
+            activeSection = fixedTopCategories.includes(val) ? 'info' : 'combo';
+            allMatchupMode = false; currentTagFilter = ''; selectedComboIds.clear();
+            document.getElementById('searchInput').value = '';
+            initCharSelector();
+        }
+        function toggleAllMatchupMode() { allMatchupMode = !allMatchupMode; currentTagFilter = ''; syncSectionButtons(); applyFilters(); }
+        function setAllMatchupAccordions(expand) {
+            getAllMatchupItems().forEach(i => { const k = `ALL_MATCHUP::${i._charName || '不明'}`; expand ? openedCategories.add(k) : openedCategories.delete(k); });
+            applyFilters();
+        }
+        function syncSectionButtons() {
+            document.getElementById('btnSwitchAllMatchup').classList.toggle('active', allMatchupMode);
+            ['combo','info','matchup','frame'].forEach(s => {
+                document.getElementById('btnSwitch' + s[0].toUpperCase() + s.slice(1)).classList.toggle('active', !allMatchupMode && activeSection === s);
+            });
+        }
+        function setActiveSection(sec) {
+            allMatchupMode = false; activeSection = sec; currentTagFilter = '';
+            if (currentCharacter === REPLAY_MODE_NAME) currentCharacter = '共通アクション';
+            initCharSelector();
+        }
+        function initCharSelector() {
+            applyTheme(currentCharacter);
+            const select = document.getElementById('charSelect'); select.innerHTML = '';
+            const chars = getCharacterList();
+            if (!chars.includes(currentCharacter)) currentCharacter = '共通アクション';
+            chars.forEach(ch => {
+                const opt = document.createElement('option'); opt.value = ch;
+                opt.textContent = fixedTopCategories.includes(ch) ? `📌 ${ch}` : ch;
+                opt.selected = (ch === currentCharacter); select.appendChild(opt);
+            });
+            const isFixed = fixedTopCategories.includes(currentCharacter);
+            const isReplay = currentCharacter === REPLAY_MODE_NAME;
+            document.getElementById('btnRenameChar').style.display = isFixed ? 'none' : 'inline-block';
+            document.getElementById('btnDeleteChar').style.display = isFixed ? 'none' : 'inline-block';
+            document.getElementById('newType').style.display = isFixed ? 'none' : 'block';
+            document.getElementById('addFormSection').style.display = isReplay ? 'none' : 'block';
+            document.getElementById('formTitle').innerText = `＋ 【${currentCharacter}】に新しいメモを追加`;
+            syncSectionButtons(); updateCategoryOptions(); applyFilters();
+        }
+        function getOriginalCharKey(name) {
+            if (defaultData[name]) return name;
+            for (const [k, v] of Object.entries(getRenamedCharsMap())) if (v === name) return k;
+            return name;
+        }
+        function getItemsForChar(charName) {
+            const custom = safeParseArray(localStorage.getItem(`custom_${charName}`));
+            const hiddenDefaults = safeParseArray(localStorage.getItem('sf6_hidden_defaults'));
+            const base = (defaultData[getOriginalCharKey(charName)] || []).filter(i => !hiddenDefaults.includes(i.id));
+            return [...base, ...custom];
+        }
+        function getItemsForCurrentChar() { return getItemsForChar(currentCharacter); }
+        function getAllMatchupItems() {
+            const out = [];
+            getCharacterList().forEach(ch => getItemsForChar(ch).forEach(i => { if (i.type === 'matchup') out.push({ ...i, _charName: ch }); }));
+            return out;
+        }
+        function updateCategoryOptions() {
+            const dl = document.getElementById('catListOptions'); dl.innerHTML = '';
+            const type = fixedTopCategories.includes(currentCharacter) ? 'info' : document.getElementById('newType').value;
+            [...new Set(getItemsForCurrentChar().filter(i => i.type === type).map(i => i.cat || 'その他メモ'))].forEach(c => {
+                const o = document.createElement('option'); o.value = c; dl.appendChild(o);
+            });
+        }
+
+        /* --- リプレイ独立ページ（見ながらメモ） --- */
+        function getReplayMeta() { return safeParseObject(localStorage.getItem(`replay_lab_${REPLAY_MODE_NAME}`)); }
+        function saveReplayMeta(patch) { localStorage.setItem(`replay_lab_${REPLAY_MODE_NAME}`, JSON.stringify({ ...getReplayMeta(), ...patch })); }
+
+        async function attachLabReplayVideoFile(file) {
+            if (!file) return;
+            const prev = replayVideoSessions.get(REPLAY_MODE_NAME);
+            if (prev && prev.url) URL.revokeObjectURL(prev.url);
+            const meta = getReplayMeta();
+            replayVideoSessions.set(REPLAY_MODE_NAME, {
+                url: URL.createObjectURL(file),
+                name: file.name,
+                loopAB: Boolean(meta.loopAB),
+                aTime: Number(meta.aTime || 0),
+                bTime: Number(meta.bTime || 0),
+                rate: Number(meta.rate || 1)
+            });
+            applyFilters();
+
+            try {
+                await saveReplayVideoToDB(REPLAY_MODE_NAME, file);
+            } catch (err) {
+                alert('ブラウザの容量上限などにより動画の保存に失敗しました: ' + err.message);
+            }
+        }
+        function onLabVideoDropOver(e, el) { e.preventDefault(); el.classList.add('drag-over'); }
+        function onLabVideoDropLeave(el) { el.classList.remove('drag-over'); }
+        function onLabVideoDrop(e, el) { e.preventDefault(); el.classList.remove('drag-over'); const f = e.dataTransfer?.files?.[0]; if (f) attachLabReplayVideoFile(f); }
+        function getLabVideoEl() { return document.getElementById('labReplayVideo'); }
+        function toggleLabReplayPlay() { const v = getLabVideoEl(); if (v) v.paused ? v.play().catch(() => {}) : v.pause(); }
+        function stepLabReplayFrames(delta) {
+            const v = getLabVideoEl(); if (!v) return;
+            v.pause(); v.currentTime = Math.max(0, Math.min(v.duration || Infinity, v.currentTime + delta * FRAME_SEC));
+            updateLabReplayTelemetry();
+        }
+        function setLabReplayRate(rate) {
+            const v = getLabVideoEl(); const s = replayVideoSessions.get(REPLAY_MODE_NAME);
+            if (v) v.playbackRate = rate; if (s) s.rate = rate; saveReplayMeta({ rate }); applyFilters();
+        }
+        function setLabReplayMark(which) {
+            const v = getLabVideoEl(); const s = replayVideoSessions.get(REPLAY_MODE_NAME);
+            if (!v || !s) return; const t = Number(v.currentTime.toFixed(3));
+            if (which === 'A') { s.aTime = t; saveReplayMeta({ aTime: t }); }
+            else { s.bTime = Math.max(s.aTime, t); saveReplayMeta({ bTime: s.bTime }); }
+            updateLabReplayTelemetry();
+        }
+        function toggleLabReplayLoopAB() {
+            const s = replayVideoSessions.get(REPLAY_MODE_NAME); if (!s) return;
+            s.loopAB = !s.loopAB; saveReplayMeta({ loopAB: s.loopAB }); applyFilters();
+        }
+        async function clearLabReplayVideo() {
+            const s = replayVideoSessions.get(REPLAY_MODE_NAME);
+            if (!s && !(await loadReplayVideoFromDB(REPLAY_MODE_NAME))) return;
+
+            const ok = confirm('保存中のリプレイ動画を削除しますか？\n※保存済みのメモ・コンボ・対策データは残ります。');
+            if (!ok) return;
+
+            if (s?.url) URL.revokeObjectURL(s.url);
+            replayVideoSessions.delete(REPLAY_MODE_NAME);
+            try {
+                await deleteReplayVideoFromDB(REPLAY_MODE_NAME);
+            } catch (err) {
+                console.warn('動画の削除に失敗:', err);
+                alert('動画の削除に失敗しました: ' + err.message);
+            }
+            applyFilters();
+        }
+        function onLabReplayTimeUpdate() {
+            const v = getLabVideoEl(); const s = replayVideoSessions.get(REPLAY_MODE_NAME);
+            if (v && s && s.loopAB && s.bTime > s.aTime && v.currentTime >= s.bTime) v.currentTime = s.aTime;
+            updateLabReplayTelemetry();
+        }
+        function updateLabReplayTelemetry() {
+            const v = getLabVideoEl(); const s = replayVideoSessions.get(REPLAY_MODE_NAME);
+            const el = document.getElementById('labReplayTelemetry');
+            if (!v || !s || !el) return;
+            const frame = Math.floor((v.currentTime || 0) / FRAME_SEC);
+            const ab = s.loopAB ? ` | A-B: ${s.aTime.toFixed(2)}s〜${s.bTime.toFixed(2)}s` : '';
+            el.textContent = `${(v.currentTime || 0).toFixed(2)}s (${frame}F) / ${s.rate || 1}x${ab}`;
+        }
+        function insertTimestampIntoMemo() {
+            const v = getLabVideoEl(); const ta = document.getElementById('labMemoRecipe'); if (!ta) return;
+            const sec = v ? (v.currentTime || 0) : 0; const frame = Math.floor(sec / FRAME_SEC);
+            const stamp = `[${sec.toFixed(2)}s / ${frame}F] `;
+            ta.value = ta.value ? `${ta.value}\n${stamp}` : stamp; ta.focus();
+        }
+        function saveReplayMemoToTarget() {
+            const targetChar = document.getElementById('labMemoTargetChar')?.value || '共通アクション';
+            const isFixed = fixedTopCategories.includes(targetChar);
+            const type = isFixed ? 'info' : (document.getElementById('labMemoType')?.value || 'combo');
+            const cat = (document.getElementById('labMemoCat').value || '').trim() || REPLAY_MODE_NAME;
+            const title = (document.getElementById('labMemoTitle').value || '').trim();
+            const recipe = (document.getElementById('labMemoRecipe').value || '').trim();
+            const okizeme = (document.getElementById('labMemoOki').value || '').trim();
+            if (!recipe && !title) return alert('メモ内容またはタイトルを入力してください。');
+            const sess = replayVideoSessions.get(REPLAY_MODE_NAME);
+            const sourceVideoName = sess?.name || '';
+            const custom = safeParseArray(localStorage.getItem(`custom_${targetChar}`));
+            custom.push({
+                type,
+                id: `replay_memo_${Date.now()}`,
+                cat,
+                title: title || 'リプレイメモ',
+                damage: '',
+                gauge: '',
+                tags: [REPLAY_MODE_NAME],
+                sourceVideo: sourceVideoName,
+                recipe: recipe || title,
+                okizeme: [okizeme, sourceVideoName ? `動画: ${sourceVideoName}` : ''].filter(Boolean).join('\n')
+            });
+            localStorage.setItem(`custom_${targetChar}`, JSON.stringify(custom));
+            openedCategories.add(`${targetChar}::${type}::${cat}`);
+            document.getElementById('labMemoTitle').value = '';
+            document.getElementById('labMemoRecipe').value = '';
+            document.getElementById('labMemoOki').value = '';
+            alert(`【${targetChar}】の「${cat}」へ保存しました。`);
+        }
+        function buildReplayPageElement() {
+            const sess = replayVideoSessions.get(REPLAY_MODE_NAME);
+            const rate = sess ? (sess.rate || 1) : 1;
+            const targetOptions = getCharacterList()
+                .filter(c => c !== REPLAY_MODE_NAME)
+                .map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`)
+                .join('');
+
+            const playerHtml = (!sess || !sess.url)
+                ? `<div class="video-drop-zone" ondragover="onLabVideoDropOver(event,this)" ondragleave="onLabVideoDropLeave(this)" ondrop="onLabVideoDrop(event,this)">
+                        <div class="video-drop-prompt">
+                            <span>🎬 リプレイ動画をここにドロップ（1Fコマ送り・IndexedDB保存対応）</span>
+                            <button type="button" class="video-pick-btn" onclick="document.getElementById('labVideoInput').click()">動画を選択</button>
+                            <input type="file" id="labVideoInput" accept="video/*" style="display:none" onchange="attachLabReplayVideoFile(this.files[0])">
+                        </div>
+                   </div>`
+                : `<div class="video-drop-zone" ondragover="onLabVideoDropOver(event,this)" ondragleave="onLabVideoDropLeave(this)" ondrop="onLabVideoDrop(event,this)">
+                        <div class="video-drop-prompt">
+                            <span>🎬 ${escapeHtml(sess.name)}</span>
+                            <div style="display:flex;gap:6px;">
+                                <button type="button" class="video-pick-btn" onclick="document.getElementById('labVideoInput').click()">入替</button>
+                                <button type="button" class="action-icon-btn delete" onclick="clearLabReplayVideo()">動画を削除（メモ残す）</button>
+                                <input type="file" id="labVideoInput" accept="video/*" style="display:none" onchange="attachLabReplayVideoFile(this.files[0])">
+                            </div>
+                        </div>
+                        <div class="replay-player-wrap">
+                            <video id="labReplayVideo" class="replay-video" src="${escapeHtml(sess.url)}" controls preload="metadata" onloadedmetadata="this.playbackRate=${rate};updateLabReplayTelemetry()" ontimeupdate="onLabReplayTimeUpdate()"></video>
+                            <div class="replay-controls">
+                                <button type="button" class="replay-btn" onclick="toggleLabReplayPlay()">再生/停止</button>
+                                <button type="button" class="replay-btn" onclick="stepLabReplayFrames(-5)">◀5F</button>
+                                <button type="button" class="replay-btn" onclick="stepLabReplayFrames(-1)">◀1F</button>
+                                <button type="button" class="replay-btn" onclick="stepLabReplayFrames(1)">1F▶</button>
+                                <button type="button" class="replay-btn" onclick="stepLabReplayFrames(5)">5F▶</button>
+                                <button type="button" class="replay-btn ${rate===0.25?'active':''}" onclick="setLabReplayRate(0.25)">0.25x</button>
+                                <button type="button" class="replay-btn ${rate===0.5?'active':''}" onclick="setLabReplayRate(0.5)">0.5x</button>
+                                <button type="button" class="replay-btn ${rate===1?'active':''}" onclick="setLabReplayRate(1)">1x</button>
+                                <button type="button" class="replay-btn" onclick="setLabReplayMark('A')">A点</button>
+                                <button type="button" class="replay-btn" onclick="setLabReplayMark('B')">B点</button>
+                                <button type="button" class="replay-btn ${sess.loopAB?'active':''}" onclick="toggleLabReplayLoopAB()">ABループ</button>
+                            </div>
+                            <div class="replay-telemetry" id="labReplayTelemetry">0.00s (0F) / ${rate}x</div>
+                        </div>
+                   </div>`;
+
+            const panel = document.createElement('div');
+            panel.className = 'replay-lab-panel';
+            panel.innerHTML = `
+                <div class="replay-lab-header"><div class="replay-lab-title">🎞️ リプレイ＆見ながらメモ</div></div>
+                <div class="replay-lab-grid">
+                    <div>${playerHtml}</div>
+                    <div class="replay-memo-box">
+                        <h4>📝 再生しながらメモを保存</h4>
+                        <select id="labMemoTargetChar">${targetOptions}</select>
+                        <select id="labMemoType">
+                            <option value="combo">コンボレシピへ保存</option>
+                            <option value="info">解説・立ち回りへ保存</option>
+                            <option value="matchup">キャラ対策へ保存</option>
+                            <option value="frame">フレーム・技表へ保存</option>
+                        </select>
+                        <input type="text" id="labMemoCat" value="${REPLAY_MODE_NAME}" placeholder="カテゴリー">
+                        <input type="text" id="labMemoTitle" placeholder="タイトル">
+                        <textarea id="labMemoRecipe" placeholder="気づき・レシピ・Fメモを入力..."></textarea>
+                        <input type="text" id="labMemoOki" placeholder="起き攻め・補足 (任意)">
+                        <div class="replay-memo-actions">
+                            <button type="button" class="video-pick-btn" onclick="insertTimestampIntoMemo()">⏱ 現在Fを挿入</button>
+                            <button type="button" class="cat-action-btn" onclick="saveReplayMemoToTarget()">＋ メモを保存</button>
+                        </div>
+                    </div>
+                </div>`;
+            return panel;
+        }
+
+        /* --- フィルタ・描画・一括削除 --- */
+        function setStatusFilter(st, el) {
+            currentStatusFilter = st;
+            document.querySelectorAll('#statusFilterButtons .filter-btn:not(.toggle-btn):not(.reset-all-btn)').forEach(b => b.classList.remove('active'));
+            if (el) el.classList.add('active'); applyFilters();
+        }
+        function setTagFilter(tag) { currentTagFilter = currentTagFilter === tag ? '' : tag; applyFilters(); }
+        function renderTagFilters(items) {
+            const row = document.getElementById('tagFilterRow');
+            const tags = [...new Set(items.flatMap(i => parseTagsInput(i.tags)))];
+            if (!tags.length) { row.style.display = 'none'; row.innerHTML = ''; return; }
+            row.style.display = 'flex';
+            row.innerHTML = `<span class="tag-filter-label">タグ:</span><button class="filter-btn tag-btn ${currentTagFilter===''?'active':''}" onclick="setTagFilter('')">すべて</button>` +
+                tags.map(t => `<button class="filter-btn tag-btn ${currentTagFilter===t?'active':''}" onclick="setTagFilter(${escapeHtml(JSON.stringify(t))})">#${escapeHtml(t)}</button>`).join('');
+        }
+        function toggleCollapseDone() {
+            isDoneCollapsed = !isDoneCollapsed;
+            const b = document.getElementById('btnCollapseDone'); b.classList.toggle('active', isDoneCollapsed);
+            b.innerText = isDoneCollapsed ? '👁️ 完了済みを展開' : '🙈 完了済みを折りたたむ'; applyFilters();
+        }
+        function getCheckedCount(id) { let c = 0; for (let i = 1; i <= 10; i++) if (localStorage.getItem(`combo_${id}_step_${i}`) === 'true') c++; return c; }
+        function toggleStep(id, n, ch) { localStorage.setItem(`combo_${id}_step_${n}`, ch); applyFilters(); }
+        function resetSingleCombo(id) { for (let i = 1; i <= 10; i++) localStorage.removeItem(`combo_${id}_step_${i}`); applyFilters(); }
+        function toggleComboSelection(id, ch) { ch ? selectedComboIds.add(id) : selectedComboIds.delete(id); updateComboBulkToolbar(); }
+        function selectAllVisibleCombos(sel) { lastRenderedComboIds.forEach(id => sel ? selectedComboIds.add(id) : selectedComboIds.delete(id)); applyFilters(); }
+        function updateComboBulkToolbar() {
+            const tb = document.getElementById('comboBulkToolbar');
+            const show = !allMatchupMode && !fixedTopCategories.includes(currentCharacter) && activeSection === 'combo' && selectedComboIds.size > 0;
+            tb.classList.toggle('active', show);
+            document.getElementById('comboBulkCountText').textContent = `${selectedComboIds.size}件選択中`;
+        }
+        function removeCombosByIds(ids) {
+            const set = new Set(ids);
+            localStorage.setItem(`custom_${currentCharacter}`, JSON.stringify(safeParseArray(localStorage.getItem(`custom_${currentCharacter}`)).filter(i => !(i.type === 'combo' && set.has(i.id)))));
+            const hidden = new Set(safeParseArray(localStorage.getItem('sf6_hidden_defaults')));
+            ids.forEach(id => { hidden.add(id); selectedComboIds.delete(id); for (let i = 1; i <= 10; i++) localStorage.removeItem(`combo_${id}_step_${i}`); });
+            localStorage.setItem('sf6_hidden_defaults', JSON.stringify([...hidden]));
+            applyFilters();
+        }
+        function deleteSelectedCombos() { const ids = [...selectedComboIds]; if (ids.length && confirm(`選択中 ${ids.length}件 を削除しますか？`)) removeCombosByIds(ids); }
+        function deleteCategoryCombos(cat) { const ids = getItemsForCurrentChar().filter(i => i.type==='combo' && (i.cat||'その他メモ')===cat).map(i=>i.id); if (ids.length && confirm(`「${cat}」のコンボ ${ids.length}件 を削除しますか？`)) removeCombosByIds(ids); }
+        function renameCategoryCombos(oldCat) {
+            const input = prompt(`カテゴリー「${oldCat}」の新しい名前を入力してください:`, oldCat);
+            if (!input || !input.trim() || input.trim() === oldCat) return;
+            const newCat = input.trim();
+
+            const hidden = new Set(safeParseArray(localStorage.getItem('sf6_hidden_defaults')));
+            const custom = safeParseArray(localStorage.getItem(`custom_${currentCharacter}`));
+            const customById = new Map(custom.map(i => [i.id, i]));
+
+            const targetCombos = getItemsForCurrentChar().filter(i => i.type === 'combo' && (i.cat || 'その他メモ') === oldCat);
+            targetCombos.forEach(item => {
+                const updated = { ...item, cat: newCat };
+                if (customById.has(item.id)) {
+                    customById.set(item.id, updated);
+                } else {
+                    hidden.add(item.id);
+                    customById.set(item.id, updated);
+                }
+            });
+
+            localStorage.setItem('sf6_hidden_defaults', JSON.stringify([...hidden]));
+            localStorage.setItem(`custom_${currentCharacter}`, JSON.stringify([...customById.values()]));
+
+            openedCategories.delete(getCategoryStateKey(oldCat));
+            openedCategories.add(getCategoryStateKey(newCat));
+            updateCategoryOptions();
+            applyFilters();
+        }
+        function deleteAllCombosForCurrentChar() { const ids = getItemsForCurrentChar().filter(i => i.type==='combo').map(i=>i.id); if (!ids.length) return alert('削除できるコンボがありません。'); if (confirm(`【${currentCharacter}】のコンボ ${ids.length}件 を全削除しますか？`)) removeCombosByIds(ids); }
+        function resetCategoryCombos(cat) { if (!confirm(`「${cat}」をリセットしますか？`)) return; getItemsForCurrentChar().filter(i=>i.type==='combo'&&(i.cat||'その他メモ')===cat).forEach(i=>resetSingleCombo(i.id)); applyFilters(); }
+        function resetAllCombosForCurrentChar() { if (!confirm(`全コンボ進捗をリセットしますか？`)) return; getItemsForCurrentChar().filter(i=>i.type==='combo').forEach(i=>resetSingleCombo(i.id)); applyFilters(); }
+
+        function applyFilters() {
+            if (!allMatchupMode && currentCharacter === REPLAY_MODE_NAME) {
+                document.getElementById('statusFilterButtons').style.display = 'none';
+                document.getElementById('overallProgressContainer').style.display = 'none';
+                document.getElementById('tagFilterRow').style.display = 'none';
+                document.getElementById('comboBulkToolbar').classList.remove('active');
+                const container = document.getElementById('mainContentContainer');
+                container.innerHTML = '';
+                container.appendChild(buildReplayPageElement());
+                return;
+            }
+            const q = document.getElementById('searchInput').value.toLowerCase().trim();
+            const banner = document.getElementById('overallProgressContainer');
+            if (allMatchupMode) {
+                const all = getAllMatchupItems();
+                document.getElementById('statusFilterButtons').style.display = 'none'; banner.style.display = 'none';
+                renderTagFilters(all);
+                const filtered = all.filter(i => (!currentTagFilter || parseTagsInput(i.tags).includes(currentTagFilter)) && (!q || `${i._charName} ${i.title} ${i.recipe} ${i.okizeme}`.toLowerCase().includes(q)));
+                renderAllMatchupList(filtered); updateComboBulkToolbar(); return;
+            }
+            const isFixed = fixedTopCategories.includes(currentCharacter);
+            const allItems = getItemsForCurrentChar(); const secItems = allItems.filter(i => i.type === activeSection);
+            document.getElementById('statusFilterButtons').style.display = (!isFixed && activeSection === 'combo') ? 'flex' : 'none';
+            renderTagFilters(secItems);
+            if (!isFixed && activeSection === 'combo') {
+                const combos = allItems.filter(i => i.type === 'combo');
+                const done = combos.filter(i => getCheckedCount(i.id) >= 1).length;
+                banner.style.display = 'flex';
+                document.getElementById('overallProgressText').innerText = `${done} / ${combos.length}コンボ完了 (${combos.length ? Math.floor(done/combos.length*100) : 0}%)`;
+            } else banner.style.display = 'none';
+            const filtered = secItems.filter(item => {
+                if (activeSection === 'combo') {
+                    const c = getCheckedCount(item.id);
+                    if (currentStatusFilter === 'todo' && c >= 1) return false;
+                    if (currentStatusFilter === 'done' && c < 1) return false;
+                    if (isDoneCollapsed && c >= 1) return false;
+                }
+                if (currentTagFilter && !parseTagsInput(item.tags).includes(currentTagFilter)) return false;
+                if (q && !`${item.title||''} ${item.recipe||''} ${item.okizeme||''} ${item.cat||''} ${item.damage||''} ${item.gauge||''}`.toLowerCase().includes(q)) return false;
+                return true;
+            });
+            renderActiveList(filtered); updateComboBulkToolbar();
+        }
+
+        function renderMetaBadges(item) {
+            const b = [];
+            if (item.damage) b.push(`<span class="meta-badge dmg">💥 ${escapeHtml(item.damage)}</span>`);
+            if (item.gauge) b.push(`<span class="meta-badge gauge">⚡ ${escapeHtml(item.gauge)}</span>`);
+            parseTagsInput(item.tags).forEach(t => b.push(`<span class="meta-badge tag" onclick="setTagFilter(${escapeHtml(JSON.stringify(t))})">#${escapeHtml(t)}</span>`));
+            return b.length ? `<div class="meta-badges">${b.join('')}</div>` : '';
+        }
+
+        function renderAllMatchupList(data) {
+            const container = document.getElementById('mainContentContainer'); container.innerHTML = '';
+            const grouped = {}; data.forEach(i => (grouped[i._charName || '不明'] = grouped[i._charName || '不明'] || []).push(i));
+            const keys = Object.keys(grouped);
+            const banner = document.createElement('div'); banner.className = 'all-matchup-summary-banner';
+            banner.innerHTML = `<div class="all-matchup-summary-title">🌐 全キャラ対策ビュー：${data.length}件（${keys.length}キャラ）</div>
+                <div class="all-matchup-summary-actions">
+                    <button class="cat-action-btn" onclick="setAllMatchupAccordions(true)">すべて展開</button>
+                    <button class="cat-action-btn" onclick="setAllMatchupAccordions(false)">すべて折りたたむ</button>
+                    <button class="cat-action-btn reset-btn" onclick="toggleAllMatchupMode()">通常表示へ戻る</button>
+                </div>`;
+            container.appendChild(banner);
+            keys.forEach(ch => {
+                const k = `ALL_MATCHUP::${ch}`;
+                const g = document.createElement('div'); g.className = openedCategories.has(k) ? 'category-group' : 'category-group collapsed';
+                const h = document.createElement('div'); h.className = 'category-header';
+                const ta = document.createElement('div'); ta.className = 'category-title-area';
+                ta.innerHTML = `<span>${escapeHtml(ch)}</span><span class="category-count">${grouped[ch].length}件</span>`;
+                ta.onclick = () => { g.classList.toggle('collapsed'); g.classList.contains('collapsed') ? openedCategories.delete(k) : openedCategories.add(k); };
+                h.appendChild(ta); g.appendChild(h);
+                const c = document.createElement('div'); c.className = 'category-content';
+                grouped[ch].forEach(item => {
+                    const card = document.createElement('div'); card.className = 'card-info collapsed matchup-card';
+                    card.innerHTML = `<div class="matchup-char-badge">${escapeHtml(ch)} / ${escapeHtml(item.cat||'キャラ対策')}</div>
+                        <div class="info-header-row"><div class="info-title" onclick="this.closest('.card-info').classList.toggle('collapsed')"><span>${escapeHtml(item.title||'無題')}</span></div></div>
+                        ${renderMetaBadges(item)}<div class="info-body">${formatRecipeHtml(item.recipe)}</div>`;
+                    c.appendChild(card);
+                });
+                g.appendChild(c); container.appendChild(g);
+            });
+        }
+
+        function renderActiveList(data) {
+            const container = document.getElementById('mainContentContainer'); container.innerHTML = '';
+            lastRenderedComboIds = [];
+            if (!data.length) { container.innerHTML = `<div class="empty-msg">条件に一致する項目がありません。</div>`; return; }
+            const grouped = {}; data.forEach(i => (grouped[i.cat || 'その他メモ'] = grouped[i.cat || 'その他メモ'] || []).push(i));
+            Object.keys(grouped).forEach(cat => {
+                const k = getCategoryStateKey(cat);
+                const g = document.createElement('div'); g.className = openedCategories.has(k) ? 'category-group' : 'category-group collapsed';
+                const h = document.createElement('div'); h.className = 'category-header';
+                const ta = document.createElement('div'); ta.className = 'category-title-area';
+                ta.innerHTML = `<span>${escapeHtml(cat)}</span><span class="category-count">${grouped[cat].length}件</span>`;
+                ta.onclick = () => { g.classList.toggle('collapsed'); g.classList.contains('collapsed') ? openedCategories.delete(k) : openedCategories.add(k); };
+                h.appendChild(ta);
+                if (activeSection === 'combo') {
+                    const act = document.createElement('div'); act.className = 'category-actions';
+                    act.innerHTML = `<button class="cat-action-btn rename-btn" onclick="event.stopPropagation();renameCategoryCombos(${escapeHtml(JSON.stringify(cat))})">✏️ 名前変更</button>
+                        <button class="cat-action-btn reset-btn" onclick="event.stopPropagation();resetCategoryCombos(${escapeHtml(JSON.stringify(cat))})">🔄 リセット</button>
+                        <button class="cat-action-btn danger-cat-btn" onclick="event.stopPropagation();deleteCategoryCombos(${escapeHtml(JSON.stringify(cat))})">🗑 カテゴリ削除</button>`;
+                    h.appendChild(act);
+                }
+                g.appendChild(h);
+                const c = document.createElement('div'); c.className = 'category-content';
+                grouped[cat].forEach(item => {
+                    if (item.type !== 'combo') {
+                        const card = document.createElement('div');
+                        card.className = `card-info collapsed ${item.type==='matchup'?'matchup-card':''}`;
+                        card.innerHTML = `<div class="info-header-row"><div class="info-title" onclick="this.closest('.card-info').classList.toggle('collapsed')"><span>${escapeHtml(item.title||'無題')}</span></div>
+                            <div class="card-actions-top"><button class="action-icon-btn" onclick="openEditModal('${escapeHtml(item.id)}')">編集</button><button class="action-icon-btn delete" onclick="deleteItem('${escapeHtml(item.id)}')">削除</button></div></div>
+                            ${renderMetaBadges(item)}<div class="info-body">${formatRecipeHtml(item.recipe)}</div>`;
+                        c.appendChild(card);
+                    } else {
+                        lastRenderedComboIds.push(item.id);
+                        const checked = getCheckedCount(item.id); const done = checked >= 1;
+                        let checks = `<div class="checks-container"><span class="checks-label-text">${checked}/10</span>`;
+                        for (let i = 1; i <= 10; i++) checks += `<input type="checkbox" class="step-checkbox" onchange="toggleStep('${escapeHtml(item.id)}',${i},this.checked)" ${localStorage.getItem(`combo_${item.id}_step_${i}`)==='true'?'checked':''}>`;
+                        checks += `</div>`;
+                        const card = document.createElement('div'); card.className = `card ${done?'done':''}`;
+                        card.innerHTML = `<div class="card-header"><div style="display:flex;align-items:center;gap:8px;"><input type="checkbox" class="bulk-select-checkbox" onchange="toggleComboSelection('${escapeHtml(item.id)}',this.checked)" ${selectedComboIds.has(item.id)?'checked':''}><span class="combo-num">${done?'完了':'コンボ'}</span></div>${checks}
+                            <div class="card-actions-top"><button class="action-icon-btn reset-card" onclick="resetSingleCombo('${escapeHtml(item.id)}')">🔄</button><button class="action-icon-btn" onclick="openEditModal('${escapeHtml(item.id)}')">編集</button><button class="action-icon-btn delete" onclick="deleteItem('${escapeHtml(item.id)}')">削除</button></div></div>
+                            ${item.title?`<div style="font-size:0.95rem;font-weight:bold;color:var(--accent-color);margin-bottom:4px;">${escapeHtml(item.title)}</div>`:''}
+                            ${renderMetaBadges(item)}<div class="recipe">${formatRecipeHtml(item.recipe||'')}</div>
+                            ${item.okizeme?`<div class="combo-okizeme">起き攻め: ${formatRecipeHtml(item.okizeme)}</div>`:''}`;
+                        c.appendChild(card);
+                    }
+                });
+                g.appendChild(c); container.appendChild(g);
+            });
+        }
+
+        function toggleFormType() { updateCategoryOptions(); }
+        function addCustomItem() {
+            const isFixed = fixedTopCategories.includes(currentCharacter);
+            const type = isFixed ? 'info' : document.getElementById('newType').value;
+            const cat = document.getElementById('newCatInput').value.trim() || 'その他メモ';
+            const recipe = document.getElementById('newRecipe').value.trim();
+            if (!recipe) return alert('内容を入力してください');
+            const custom = safeParseArray(localStorage.getItem(`custom_${currentCharacter}`));
+            custom.push({
+                type, id: `item_${Date.now()}`, cat,
+                title: document.getElementById('newTitle').value.trim(),
+                damage: document.getElementById('newDamage').value.trim(),
+                gauge: document.getElementById('newGauge').value.trim(),
+                tags: parseTagsInput(document.getElementById('newTags').value),
+                recipe, okizeme: document.getElementById('newOkizeme').value.trim()
+            });
+            localStorage.setItem(`custom_${currentCharacter}`, JSON.stringify(custom));
+            ['newTitle','newDamage','newGauge','newTags','newRecipe','newOkizeme','newCatInput'].forEach(id => document.getElementById(id).value = '');
+            if (!isFixed) activeSection = type;
+            openedCategories.add(getCategoryStateKey(cat)); initCharSelector();
+        }
+        function deleteItem(id) {
+            if (!confirm('削除しますか？')) return;
+            localStorage.setItem(`custom_${currentCharacter}`, JSON.stringify(safeParseArray(localStorage.getItem(`custom_${currentCharacter}`)).filter(i => i.id !== id)));
+            const h = safeParseArray(localStorage.getItem('sf6_hidden_defaults')); if (!h.includes(id)) { h.push(id); localStorage.setItem('sf6_hidden_defaults', JSON.stringify(h)); }
+            applyFilters();
+        }
+        function openEditModal(id) {
+            const item = getItemsForCurrentChar().find(i => i.id === id); if (!item) return;
+            const dl = document.getElementById('editCatListOptions');
+            dl.innerHTML = '';
+            const cats = [...new Set(getItemsForCurrentChar().filter(i => i.type === (item.type || 'combo')).map(i => i.cat || 'その他メモ'))];
+            cats.forEach(c => { const o = document.createElement('option'); o.value = c; dl.appendChild(o); });
+
+            document.getElementById('editItemId').value = item.id; document.getElementById('editTypeInput').value = item.type || 'combo';
+            document.getElementById('editTitleInput').value = item.title || ''; document.getElementById('editDamageInput').value = item.damage || '';
+            document.getElementById('editGaugeInput').value = item.gauge || ''; document.getElementById('editTagsInput').value = parseTagsInput(item.tags).join(', ');
+            document.getElementById('editRecipeInput').value = item.recipe || ''; document.getElementById('editOkizemeInput').value = item.okizeme || '';
+            document.getElementById('editCatInput').value = item.cat || 'その他メモ'; document.getElementById('editModal').style.display = 'flex';
+        }
+        function closeEditModal() { document.getElementById('editModal').style.display = 'none'; }
+        function saveEditedItem() {
+            const id = document.getElementById('editItemId').value;
+            const newType = document.getElementById('editTypeInput').value;
+            const newCat = document.getElementById('editCatInput').value.trim() || 'その他メモ';
+            const updated = {
+                id, type: newType, title: document.getElementById('editTitleInput').value.trim(),
+                damage: document.getElementById('editDamageInput').value.trim(), gauge: document.getElementById('editGaugeInput').value.trim(),
+                tags: parseTagsInput(document.getElementById('editTagsInput').value), recipe: document.getElementById('editRecipeInput').value,
+                okizeme: document.getElementById('editOkizemeInput').value, cat: newCat
+            };
+            const custom = safeParseArray(localStorage.getItem(`custom_${currentCharacter}`));
+            const idx = custom.findIndex(i => i.id === id);
+            if (idx !== -1) {
+                custom[idx] = { ...custom[idx], ...updated };
+            } else {
+                const hidden = new Set(safeParseArray(localStorage.getItem('sf6_hidden_defaults')));
+                hidden.add(id);
+                localStorage.setItem('sf6_hidden_defaults', JSON.stringify([...hidden]));
+                custom.push(updated);
+            }
+            localStorage.setItem(`custom_${currentCharacter}`, JSON.stringify(custom));
+            activeSection = newType;
+            openedCategories.add(`${currentCharacter}::${newType}::${newCat}`);
+            closeEditModal();
+            syncSectionButtons();
+            updateCategoryOptions();
+            applyFilters();
+        }
+
+        /* --- 全体課題マネージャー --- */
+        function loadGlobalManager() { document.getElementById('globalFreeGoalInput').value = localStorage.getItem('sf6_global_free_goal') || '目指せハイマス！！'; renderGlobalTasks(); }
+        function saveGlobalFreeGoal() { localStorage.setItem('sf6_global_free_goal', document.getElementById('globalFreeGoalInput').value); }
+        function getGlobalTasks() { const raw = localStorage.getItem('sf6_global_tasks'); if (!raw) { localStorage.setItem('sf6_global_tasks', JSON.stringify(defaultGlobalTasks)); return defaultGlobalTasks; } return safeParseArray(raw); }
+        function saveGlobalTasks(t) { localStorage.setItem('sf6_global_tasks', JSON.stringify(t)); }
+        function renderGlobalTasks() {
+            const c = document.getElementById('globalTasksContainer'); c.innerHTML = '';
+            const g = {}; getGlobalTasks().forEach(t => (g[t.cat || '未分類'] = g[t.cat || '未分類'] || []).push(t));
+            Object.entries(g).forEach(([cat, list]) => {
+                const card = document.createElement('div'); card.className = openedTaskCategories.has(cat) ? 'task-category-card open' : 'task-category-card';
+                const h = document.createElement('div'); h.className = 'task-category-header'; h.innerHTML = `<span>📁 ${escapeHtml(cat)} (${list.length}件)</span>`;
+                h.onclick = () => { card.classList.toggle('open'); card.classList.contains('open') ? openedTaskCategories.add(cat) : openedTaskCategories.delete(cat); };
+                const b = document.createElement('div'); b.className = 'task-category-body';
+                list.forEach(t => b.insertAdjacentHTML('beforeend', `<div class="task-item"><div class="task-item-header"><span class="task-item-title">${escapeHtml(t.title)}</span><div><button class="task-edit-btn" onclick="openEditTaskModal('${escapeHtml(t.id)}')">編集</button> <button class="task-delete-btn" onclick="deleteGlobalTask('${escapeHtml(t.id)}')">削除</button></div></div><div class="task-item-content">${escapeHtml(t.detail)}</div></div>`));
+                card.append(h, b); c.appendChild(card);
+            });
+        }
+        function addGlobalTask() {
+            const cat = document.getElementById('newTaskCat').value.trim() || '最優先で習得・練習すべきこと';
+            const title = document.getElementById('newTaskTitle').value.trim();
+            if (!title) return alert('課題タイトルを入力してください');
+            const tasks = getGlobalTasks(); tasks.push({ id: `gt_${Date.now()}`, cat, title, detail: document.getElementById('newTaskDetail').value.trim() });
+            saveGlobalTasks(tasks); openedTaskCategories.add(cat);
+            ['newTaskCat','newTaskTitle','newTaskDetail'].forEach(id => document.getElementById(id).value = '');
+            renderGlobalTasks();
+        }
+        function openEditTaskModal(id) { const t = getGlobalTasks().find(x => x.id === id); if (!t) return; document.getElementById('editTaskId').value = t.id; document.getElementById('editTaskCatInput').value = t.cat; document.getElementById('editTaskTitleInput').value = t.title; document.getElementById('editTaskDetailInput').value = t.detail; document.getElementById('editTaskModal').style.display = 'flex'; }
+        function closeEditTaskModal() { document.getElementById('editTaskModal').style.display = 'none'; }
+        function saveEditedTask() { const id = document.getElementById('editTaskId').value; const tasks = getGlobalTasks(); const idx = tasks.findIndex(x => x.id === id); if (idx === -1) return; tasks[idx] = { ...tasks[idx], cat: document.getElementById('editTaskCatInput').value.trim() || '未分類', title: document.getElementById('editTaskTitleInput').value.trim(), detail: document.getElementById('editTaskDetailInput').value }; saveGlobalTasks(tasks); closeEditTaskModal(); renderGlobalTasks(); }
+        function deleteGlobalTask(id) { if (!confirm('削除しますか？')) return; saveGlobalTasks(getGlobalTasks().filter(x => x.id !== id)); renderGlobalTasks(); }
+
+        /* --- 一括追加 --- */
+        function openBulkTaskImportModal() { document.getElementById('bulkTaskDefaultCat').value = '最優先で習得・練習すべきこと'; document.getElementById('bulkTaskInputText').value = ''; updateBulkTaskFormatUI(); document.getElementById('bulkTaskImportModal').style.display = 'flex'; }
+        function closeBulkTaskImportModal() { document.getElementById('bulkTaskImportModal').style.display = 'none'; }
+        function updateBulkTaskFormatUI() { document.getElementById('bulkTaskHelpText').textContent = 'JSON配列 / カテゴリー|タイトル|詳細'; updateBulkTaskPreview(); }
+        function parseBulkTasks(raw, fmt, fallbackCat) {
+            const t = raw.trim(); if (!t) return []; const now = Date.now();
+            if (fmt === 'json' || (fmt === 'auto' && (t.startsWith('[') || t.startsWith('{')))) {
+                const arr = Array.isArray(JSON.parse(t)) ? JSON.parse(t) : [JSON.parse(t)];
+                return arr.map((e, i) => ({ id: e.id || `gt_bulk_${now}_${i}`, cat: String(e.cat ?? e.category ?? fallbackCat).trim() || fallbackCat, title: String(e.title ?? `課題 ${i+1}`).trim(), detail: String(e.detail ?? e.note ?? '').trim() }));
+            }
+            return t.split('\n').map(l => l.trim()).filter(Boolean).map((line, i) => {
+                const p = line.split('|').map(x => x.trim());
+                return { id: `gt_bulk_${now}_${i}`, cat: p.length >= 3 ? (p[0] || fallbackCat) : fallbackCat, title: p.length >= 3 ? p[1] : p[0], detail: p.length >= 3 ? p.slice(2).join(' / ') : (p[1] || '') };
+            });
+        }
+        function updateBulkTaskPreview() {
+            const raw = document.getElementById('bulkTaskInputText').value; const box = document.getElementById('bulkTaskPreviewBox');
+            if (!raw.trim()) { box.textContent = '0件'; return; }
+            try { box.textContent = `${parseBulkTasks(raw, document.getElementById('bulkTaskFormatSelect').value, document.getElementById('bulkTaskDefaultCat').value.trim() || '最優先で習得・練習すべきこと').length}件`; }
+            catch (e) { box.textContent = `解析エラー: ${e.message}`; }
+        }
+        function executeBulkTaskImport() {
+            try {
+                const list = parseBulkTasks(document.getElementById('bulkTaskInputText').value, document.getElementById('bulkTaskFormatSelect').value, document.getElementById('bulkTaskDefaultCat').value.trim() || '最優先で習得・練習すべきこと');
+                const tasks = getGlobalTasks(); list.forEach(t => { tasks.push(t); openedTaskCategories.add(t.cat); });
+                saveGlobalTasks(tasks); closeBulkTaskImportModal(); renderGlobalTasks();
+            } catch (e) { alert(e.message); }
+        }
+
+        function openBulkCharImportModal() { document.getElementById('bulkCharInputText').value = ''; updateBulkCharFormatUI(); document.getElementById('bulkCharImportModal').style.display = 'flex'; }
+        function closeBulkCharImportModal() { document.getElementById('bulkCharImportModal').style.display = 'none'; }
+        function updateBulkCharFormatUI() { document.getElementById('bulkCharHelpText').textContent = '1行1キャラ / JSON配列'; updateBulkCharPreview(); }
+        function parseBulkCharacters(raw, fmt) {
+            const t = raw.trim(); if (!t) return [];
+            if (fmt === 'names' || (fmt === 'auto' && !t.startsWith('['))) {
+                return t.split('\n').map(s => s.trim()).filter(Boolean).map(name => ({ name, items: [] }));
+            }
+            const arr = Array.isArray(JSON.parse(t)) ? JSON.parse(t) : [JSON.parse(t)];
+            return arr.map(e => ({ name: String(e.name || '').trim(), items: Array.isArray(e.combos) ? e.combos.map((c, i) => ({ type: 'combo', id: `bc_${Date.now()}_${i}`, cat: c.category || c.cat || '基本', title: c.title || `コンボ ${i+1}`, recipe: String(c.recipe || '').replace(/>/g, '→'), okizeme: c.okizeme || '' })) : [] })).filter(x => x.name);
+        }
+        function updateBulkCharPreview() {
+            const raw = document.getElementById('bulkCharInputText').value; const box = document.getElementById('bulkCharPreviewBox');
+            if (!raw.trim()) { box.textContent = '0キャラ'; return; }
+            try { box.textContent = `${parseBulkCharacters(raw, document.getElementById('bulkCharFormatSelect').value).length}キャラ`; }
+            catch (e) { box.textContent = `解析エラー: ${e.message}`; }
+        }
+        function executeBulkCharImport() {
+            try {
+                const chars = parseBulkCharacters(document.getElementById('bulkCharInputText').value, document.getElementById('bulkCharFormatSelect').value);
+                const saved = safeParseArray(localStorage.getItem('sf6_characters'));
+                chars.forEach(({ name, items }) => {
+                    if (!saved.includes(name) && !fixedTopCategories.includes(name)) saved.push(name);
+                    if (items.length) {
+                        const existing = safeParseArray(localStorage.getItem(`custom_${name}`));
+                        localStorage.setItem(`custom_${name}`, JSON.stringify([...existing, ...items]));
+                    }
+                });
+                localStorage.setItem('sf6_characters', JSON.stringify(saved));
+                currentCharacter = chars[0]?.name || currentCharacter; closeBulkCharImportModal(); initCharSelector();
+            } catch (e) { alert(e.message); }
+        }
+
+        function openBulkImportModal() {
+            const sel = document.getElementById('bulkCharSelect'); sel.innerHTML = '';
+            getCharacterList().filter(c => c !== REPLAY_MODE_NAME).forEach(ch => { const o = document.createElement('option'); o.value = ch; o.textContent = ch; o.selected = ch === currentCharacter; sel.appendChild(o); });
+            document.getElementById('bulkInputText').value = ''; updateBulkFormatUI(); document.getElementById('bulkImportModal').style.display = 'flex';
+        }
+        function closeBulkImportModal() { document.getElementById('bulkImportModal').style.display = 'none'; }
+        function updateBulkFormatUI() { document.getElementById('bulkHelpText').textContent = 'JSON配列 / カテゴリー|タイトル|レシピ|起き攻め'; updateBulkPreview(); }
+        function parseBulkItems(raw, fmt, type, fallbackCat) {
+            const t = raw.trim(); if (!t) return []; const now = Date.now();
+            if (fmt === 'json' || (fmt === 'auto' && (t.startsWith('[') || t.startsWith('{')))) {
+                const arr = Array.isArray(JSON.parse(t)) ? JSON.parse(t) : [JSON.parse(t)];
+                return arr.map((e, i) => ({ type: e.type || type, id: e.id || `bi_${now}_${i}`, cat: e.category || e.cat || fallbackCat || 'その他メモ', title: e.title || `項目 ${i+1}`, damage: e.damage || '', gauge: e.gauge || '', tags: parseTagsInput(e.tags), recipe: String(e.recipe || e.content || '').replace(/>/g, '→'), okizeme: e.okizeme || '' }));
+            }
+            return t.split('\n').map(l => l.trim()).filter(Boolean).map((line, i) => {
+                const p = line.split('|').map(x => x.trim());
+                return { type, id: `bi_${now}_${i}`, cat: p.length>=3?(p[0]||fallbackCat||'その他メモ'):(fallbackCat||'その他メモ'), title: p.length>=3?p[1]:p[0], damage:'', gauge:'', tags:[], recipe: String(p.length>=3?p[2]:(p[1]||p[0])).replace(/>/g,'→'), okizeme: p.length>=4?p.slice(3).join(' / '):'' };
+            });
+        }
+        function updateBulkPreview() {
+            const raw = document.getElementById('bulkInputText').value; const box = document.getElementById('bulkPreviewBox');
+            if (!raw.trim()) { box.textContent = '0件'; return; }
+            try { box.textContent = `${parseBulkItems(raw, document.getElementById('bulkFormatSelect').value, document.getElementById('bulkTypeSelect').value, document.getElementById('bulkDefaultCat').value.trim()).length}件`; }
+            catch (e) { box.textContent = `解析エラー: ${e.message}`; }
+        }
+        function executeBulkImport() {
+            try {
+                const ch = document.getElementById('bulkCharSelect').value || currentCharacter;
+                const items = parseBulkItems(document.getElementById('bulkInputText').value, document.getElementById('bulkFormatSelect').value, document.getElementById('bulkTypeSelect').value, document.getElementById('bulkDefaultCat').value.trim());
+                const existing = safeParseArray(localStorage.getItem(`custom_${ch}`));
+                localStorage.setItem(`custom_${ch}`, JSON.stringify([...existing, ...items]));
+                currentCharacter = ch; closeBulkImportModal(); initCharSelector();
+            } catch (e) { alert(e.message); }
+        }
+
+        /* --- 追記マージ復元・バックアップ --- */
+        function generateBackupData() {
+            const obj = { characters: localStorage.getItem('sf6_characters'), renamedChars: localStorage.getItem('sf6_renamed_chars'), hiddenChars: localStorage.getItem('sf6_hidden_chars'), charOrder: localStorage.getItem('sf6_char_order'), hiddenDefaults: localStorage.getItem('sf6_hidden_defaults'), globalFreeGoal: localStorage.getItem('sf6_global_free_goal'), globalTasks: localStorage.getItem('sf6_global_tasks') };
+            for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('custom_') || k.startsWith('combo_') || k.startsWith('replay_lab_')) obj[k] = localStorage.getItem(k); }
+            return JSON.stringify(obj);
+        }
+        function restoreFromBackupObj(obj) {
+            if (!obj || typeof obj !== 'object') throw new Error('無効なJSONです');
+            let addedItems = 0, addedTasks = 0, skipped = 0;
+            const mergedChars = [...new Set([...safeParseArray(localStorage.getItem('sf6_characters')), ...safeParseArray(obj.characters)])];
+            localStorage.setItem('sf6_characters', JSON.stringify(mergedChars));
+            const incTasks = safeParseArray(obj.globalTasks);
+            if (incTasks.length) {
+                const cur = getGlobalTasks(); const seen = new Set(cur.map(t => `${normalizeText(t.cat)}::${normalizeText(t.title)}`));
+                incTasks.forEach(t => { const sig = `${normalizeText(t.cat)}::${normalizeText(t.title)}`; if (seen.has(sig)) skipped++; else { seen.add(sig); cur.push(t); addedTasks++; } });
+                saveGlobalTasks(cur);
+            }
+            Object.entries(obj).forEach(([k, v]) => {
+                if (!v || !k.startsWith('custom_')) return;
+                const cur = safeParseArray(localStorage.getItem(k)); const seen = new Set(cur.map(x => `${x.type}::${normalizeText(x.title)}::${normalizeText(x.recipe)}`));
+                safeParseArray(v).forEach(it => { const sig = `${it.type}::${normalizeText(it.title)}::${normalizeText(it.recipe)}`; if (seen.has(sig)) skipped++; else { seen.add(sig); cur.push(it); addedItems++; } });
+                localStorage.setItem(k, JSON.stringify(cur));
+            });
+            return { addedItems, addedTasks, skipped };
+        }
+        function copyDataToClipboard() {
+            const text = generateBackupData();
+            navigator.clipboard?.writeText(text).then(() => alert('コピーしました。')).catch(() => {
+                const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); alert('コピーしました。');
+            });
+        }
+        function openTextImportModal() { document.getElementById('importTextInput').value = ''; document.getElementById('textImportModal').style.display = 'flex'; }
+        function closeTextImportModal() { document.getElementById('textImportModal').style.display = 'none'; }
+        function restoreFromText() {
+            try {
+                const s = restoreFromBackupObj(JSON.parse(document.getElementById('importTextInput').value.trim()));
+                closeTextImportModal(); loadGlobalManager(); initCharSelector();
+                alert(`追記復元完了（項目+${s.addedItems} / 課題+${s.addedTasks} / 重複${s.skipped}）`);
+            } catch (e) { alert(`復元エラー: ${e.message}`); }
+        }
+        function exportData() {
+            const blob = new Blob([generateBackupData()], { type: 'application/json' });
+            const url = URL.createObjectURL(blob); const a = document.createElement('a');
+            a.href = url; a.download = `sf6-dict-backup-${new Date().toISOString().slice(0,10)}.json`;
+            document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+        }
+        function importData(e) {
+            const f = e.target.files?.[0]; if (!f) return;
+            const r = new FileReader();
+            r.onload = () => {
+                try { const s = restoreFromBackupObj(JSON.parse(String(r.result || ''))); loadGlobalManager(); initCharSelector(); alert(`JSON追記完了（項目+${s.addedItems} / 課題+${s.addedTasks} / 重複${s.skipped}）`); }
+                catch (err) { alert(`読込エラー: ${err.message}`); }
+                finally { e.target.value = ''; }
+            };
+            r.readAsText(f);
+        }
+
+        function releaseReplayObjectUrls() {
+            replayVideoSessions.forEach(s => s?.url && URL.revokeObjectURL(s.url));
+            replayVideoSessions.clear();
+        }
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') return closeAllModals();
+            const tag = document.activeElement?.tagName;
+            if (e.key === '/' && !['INPUT','TEXTAREA','SELECT'].includes(tag)) { e.preventDefault(); document.getElementById('searchInput').focus(); }
+        });
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') {
+                closeAllModals();
+                const v = getLabVideoEl();
+                if (v && !v.paused) v.pause();
+            }
+        });
+
+        window.addEventListener('pagehide', releaseReplayObjectUrls);
+        window.addEventListener('beforeunload', releaseReplayObjectUrls);
+
+        setupOfflineSupport();
+        loadGlobalManager();
+        initCharSelector();
+
+        // 保存済みリプレイ動画の自動復元
+        loadReplayVideoFromDB(REPLAY_MODE_NAME).then(record => {
+            if (!record || !record.blob) return;
+            const meta = getReplayMeta();
+            replayVideoSessions.set(REPLAY_MODE_NAME, {
+                url: URL.createObjectURL(record.blob),
+                name: record.name || '保存済みリプレイ',
+                loopAB: Boolean(meta.loopAB),
+                aTime: Number(meta.aTime || 0),
+                bTime: Number(meta.bTime || 0),
+                rate: Number(meta.rate || 1)
+            });
+            if (!allMatchupMode && currentCharacter === REPLAY_MODE_NAME) applyFilters();
+        }).catch(err => console.warn('リプレイ復元エラー:', err));
+    </script>
+</body>
+</html>
+
+  <script>
+
+  </script>
+</body>
+</html>
